@@ -1,6 +1,6 @@
 # OBPROXY-CE Docker 容器化部署指南
 
-![OBPROXY-CE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-obproxy-ce.png)
+![OBPROXY-CE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-obproxy-ce.webp)
 
 *分类: Docker部署教程 | 标签: obproxy-ce,docker,部署教程 | 发布时间: 2025-11-26 05:50:11*
 

@@ -1,6 +1,6 @@
 # Docker 容器化部署 Node.js 全指南
 
-![Docker 容器化部署 Node.js 全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-node.png)
+![Docker 容器化部署 Node.js 全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-node.webp)
 
 *分类: Docker部署教程 | 标签: nodejs,docker,部署教程 | 发布时间: 2025-10-03 07:43:00*
 

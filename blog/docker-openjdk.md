@@ -1,6 +1,6 @@
 # Docker 拉取部署 OpenJDK 全指南：替代方案、实操步骤与最佳实践
 
-![Docker 拉取部署 OpenJDK 全指南：替代方案、实操步骤与最佳实践](https://imgs.xuanyuan.cloud/docker/blog/docker-openjdk.png)
+![Docker 拉取部署 OpenJDK 全指南：替代方案、实操步骤与最佳实践](https://imgs.xuanyuan.cloud/docker/blog/docker-openjdk.webp)
 
 *分类: Docker部署教程 | 标签: openjdk,docker,部署教程 | 发布时间: 2025-10-15 07:06:33*
 

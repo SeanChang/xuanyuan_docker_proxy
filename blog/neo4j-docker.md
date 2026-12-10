@@ -1,6 +1,6 @@
 # NEO4J Docker 容器化部署指南
 
-![NEO4J Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-neo4j.png)
+![NEO4J Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-neo4j.webp)
 
 *分类: Docker部署教程 | 标签: neo4j,docker,部署教程 | 发布时间: 2025-12-09 06:56:18*
 

@@ -1,6 +1,6 @@
 # GPUSTACK Docker 容器化部署指南（生产级规范与最佳实践）
 
-![GPUSTACK Docker 容器化部署指南（生产级规范与最佳实践）](https://imgs.xuanyuan.cloud/docker/blog/docker-gpustack.png)
+![GPUSTACK Docker 容器化部署指南（生产级规范与最佳实践）](https://imgs.xuanyuan.cloud/docker/blog/docker-gpustack.webp)
 
 *分类: Docker部署教程 | 标签: gpustack,docker,部署教程 | 发布时间: 2025-11-19 08:48:46*
 

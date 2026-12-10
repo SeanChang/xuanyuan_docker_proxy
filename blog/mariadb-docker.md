@@ -1,6 +1,6 @@
 # MariaDB 在 Docker 中的部署
 
-![MariaDB 在 Docker 中的部署](https://imgs.xuanyuan.cloud/docker/blog/docker-mariadb.png)
+![MariaDB 在 Docker 中的部署](https://imgs.xuanyuan.cloud/docker/blog/docker-mariadb.webp)
 
 *分类: Docker部署教程 | 标签: MariaDB,docker,部署教程 | 发布时间: 2025-10-08 06:36:39*
 

@@ -1,6 +1,6 @@
 # MoviePilot 配置与安装指南
 
-![MoviePilot 配置与安装指南](https://imgs.xuanyuan.cloud/docker/blog/docker-movepilot.png)
+![MoviePilot 配置与安装指南](https://imgs.xuanyuan.cloud/docker/blog/docker-movepilot.webp)
 
 *分类: Docker部署教程 | 标签: MoviePilot,docker,部署教程 | 发布时间: 2025-10-07 12:54:27*
 

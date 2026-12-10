@@ -1,6 +1,6 @@
 # Docker 部署 CentOS：全流程指南
 
-![Docker 部署 CentOS：全流程指南](https://imgs.xuanyuan.cloud/docker/blog/docker-centos.png)
+![Docker 部署 CentOS：全流程指南](https://imgs.xuanyuan.cloud/docker/blog/docker-centos.webp)
 
 *分类: Docker部署教程 | 标签: centos,docker,部署教程 | 发布时间: 2025-10-26 06:03:00*
 

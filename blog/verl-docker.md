@@ -1,6 +1,6 @@
 # verl Docker 容器化部署手册
 
-![verl Docker 容器化部署手册](https://imgs.xuanyuan.cloud/docker/blog/docker-verl.png)
+![verl Docker 容器化部署手册](https://imgs.xuanyuan.cloud/docker/blog/docker-verl.webp)
 
 *分类: Docker部署教程 | 标签: verl,docker,部署教程 | 发布时间: 2025-10-08 14:26:55*
 

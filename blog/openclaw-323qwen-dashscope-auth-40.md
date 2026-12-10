@@ -1,6 +1,6 @@
 # OpenClaw 3.23：术后修复完成——Qwen DashScope 全球端点支持、Auth 凭证系统大修及40+稳定性修复
 
-![OpenClaw 3.23：术后修复完成——Qwen DashScope 全球端点支持、Auth 凭证系统大修及40+稳定性修复](https://openclaw.ai/blog/openclaw-logo-text.png)
+![OpenClaw 3.23：术后修复完成——Qwen DashScope 全球端点支持、Auth 凭证系统大修及40+稳定性修复](https://openclaw.ai/blog/openclaw-logo-text.webp)
 
 *分类: Docker部署教程 | 标签: OpenClaw,AI,部署教程,飞书,钉钉,QQ | 发布时间: 2026-03-25 06:09:15*
 

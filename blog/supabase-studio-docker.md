@@ -1,6 +1,6 @@
 # Supabase Studio 镜像拉取与 Docker 部署全指南
 
-![Supabase Studio 镜像拉取与 Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-supabase-studio.png)
+![Supabase Studio 镜像拉取与 Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-supabase-studio.webp)
 
 *分类: Docker部署教程 | 标签: supabase,docker,部署教程 | 发布时间: 2025-10-15 08:00:52*
 

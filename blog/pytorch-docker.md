@@ -1,6 +1,6 @@
 # PyTorch Docker 容器化部署与生产运行实践
 
-![PyTorch Docker 容器化部署与生产运行实践](https://imgs.xuanyuan.cloud/docker/blog/docker-pytorch.png)
+![PyTorch Docker 容器化部署与生产运行实践](https://imgs.xuanyuan.cloud/docker/blog/docker-pytorch.webp)
 
 *分类: Docker部署教程 | 标签: PyTorch,人工智能 | 发布时间: 2026-01-12 14:24:26*
 

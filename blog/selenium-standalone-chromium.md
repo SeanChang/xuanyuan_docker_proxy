@@ -1,6 +1,6 @@
 # Selenium Standalone Chromium 容器化部署全指南：从测试环境到企业级安全实践
 
-![Selenium Standalone Chromium 容器化部署全指南：从测试环境到企业级安全实践](https://imgs.xuanyuan.cloud/docker/blog/docker-selenium-standalone-chromium.png)
+![Selenium Standalone Chromium 容器化部署全指南：从测试环境到企业级安全实践](https://imgs.xuanyuan.cloud/docker/blog/docker-selenium-standalone-chromium.webp)
 
 *分类: Docker部署教程 | 标签: selenium,部署教程 | 发布时间: 2026-01-18 09:25:40*
 

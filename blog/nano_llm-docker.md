@@ -1,6 +1,6 @@
 # NANO_LLM Docker 容器化部署指南
 
-![NANO_LLM Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nano_llm.png)
+![NANO_LLM Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nano_llm.webp)
 
 *分类: Docker部署教程 | 标签: nano_llm,docker,部署教程 | 发布时间: 2025-11-17 03:21:03*
 

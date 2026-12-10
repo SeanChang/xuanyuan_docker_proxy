@@ -1,6 +1,6 @@
 # UPTIME-KUMA Docker 容器化部署指南
 
-![UPTIME-KUMA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-uptime-kuma.png)
+![UPTIME-KUMA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-uptime-kuma.webp)
 
 *分类: Docker部署教程 | 标签: uptime-kuma,docker,部署教程 | 发布时间: 2025-12-03 06:22:58*
 

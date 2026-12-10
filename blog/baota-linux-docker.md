@@ -1,6 +1,6 @@
 # 宝塔 Linux 面板 Docker 容器化部署指南
 
-![宝塔 Linux 面板 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-baota-linux.png)
+![宝塔 Linux 面板 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-baota-linux.webp)
 
 *分类: Docker部署教程 | 标签: baota,宝塔,部署教程,面板,运维工具 | 发布时间: 2025-12-15 06:33:41*
 

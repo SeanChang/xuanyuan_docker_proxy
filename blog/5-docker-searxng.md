@@ -1,6 +1,6 @@
 # 告别广告和追踪！5 分钟用 Docker searxng 搭建你的私人搜索引擎
 
-![告别广告和追踪！5 分钟用 Docker searxng 搭建你的私人搜索引擎](https://imgs.xuanyuan.cloud/docker/blog/docker-searxng.png)
+![告别广告和追踪！5 分钟用 Docker searxng 搭建你的私人搜索引擎](https://imgs.xuanyuan.cloud/docker/blog/docker-searxng.webp)
 
 *分类: Docker部署教程 | 标签: searxng,部署教程 | 发布时间: 2026-04-27 02:29:35*
 

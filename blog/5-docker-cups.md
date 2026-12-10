@@ -1,6 +1,6 @@
 # 一台打印机全办公室共用：5 分钟 Docker 一键部署 CUPS
 
-![一台打印机全办公室共用：5 分钟 Docker 一键部署 CUPS](https://imgs.xuanyuan.cloud/docker/blog/cups.png)
+![一台打印机全办公室共用：5 分钟 Docker 一键部署 CUPS](https://imgs.xuanyuan.cloud/docker/blog/cups.webp)
 
 *分类: Docker部署教程 | 标签: CUPS,Docker,轩辕镜像,网络打印机,IPP,HP,部署教程 | 发布时间: 2026-07-06 04:05:23*
 

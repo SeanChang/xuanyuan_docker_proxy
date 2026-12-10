@@ -1,6 +1,6 @@
 # phpMyAdmin Docker 容器化部署指南
 
-![phpMyAdmin Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-phpmyadmin.png)
+![phpMyAdmin Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-phpmyadmin.webp)
 
 *分类: Docker部署教程 | 标签: phpmyadmin,docker,部署教程 | 发布时间: 2025-11-11 07:52:48*
 

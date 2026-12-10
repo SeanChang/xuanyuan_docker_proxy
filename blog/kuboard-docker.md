@@ -1,6 +1,6 @@
 # KUBOARD Docker 容器化部署指南
 
-![KUBOARD Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kuboard.png)
+![KUBOARD Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kuboard.webp)
 
 *分类: Docker部署教程 | 标签: kuboard,docker,部署教程 | 发布时间: 2025-11-16 05:32:07*
 

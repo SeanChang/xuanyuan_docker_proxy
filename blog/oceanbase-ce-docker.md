@@ -1,6 +1,6 @@
 # OCEANBASE-CE Docker 容器化部署指南
 
-![OCEANBASE-CE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-oceanbase-ce.png)
+![OCEANBASE-CE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-oceanbase-ce.webp)
 
 *分类: Docker部署教程 | 标签: oceanbase-ce,docker,部署教程 | 发布时间: 2025-11-26 05:55:55*
 

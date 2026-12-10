@@ -1,6 +1,6 @@
 # Docker 部署 Rocky Linux 全流程教程
 
-![Docker 部署 Rocky Linux 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-rocky-linux.png)
+![Docker 部署 Rocky Linux 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-rocky-linux.webp)
 
 *分类: Docker部署教程 | 标签: rocky-linux,docker,部署教程 | 发布时间: 2025-10-26 06:20:35*
 

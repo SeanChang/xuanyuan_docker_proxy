@@ -1,6 +1,6 @@
 # Docker 部署 MinerU 全指南
 
-![Docker 部署 MinerU 全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mineru.png)
+![Docker 部署 MinerU 全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mineru.webp)
 
 *分类: Docker部署教程 | 标签: mineru,docker,部署教程 | 发布时间: 2025-10-21 13:16:51*
 

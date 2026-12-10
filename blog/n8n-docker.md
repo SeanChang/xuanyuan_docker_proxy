@@ -1,6 +1,6 @@
 # n8n Docker 部署不踩雷！国内环境适配+生产级权限配置全流程
 
-![n8n Docker 部署不踩雷！国内环境适配+生产级权限配置全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-n8n.png)
+![n8n Docker 部署不踩雷！国内环境适配+生产级权限配置全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-n8n.webp)
 
 *分类: Docker部署教程 | 标签: n8n,docker,部署教程 | 发布时间: 2025-10-08 06:26:59*
 

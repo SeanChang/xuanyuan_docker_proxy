@@ -1,5 +1,7 @@
 # Docker 部署股票智能分析系统：轻松搭建LLM驱动的A/H/美股智能分析平台
 
+![Docker 部署股票智能分析系统：轻松搭建LLM驱动的A/H/美股智能分析平台](https://img.xuanyuan.cloud/docker/blog/daily-stock-analysis-1/daily-stock-analysis.webp)
+
 *分类: Docker部署教程 | 标签: 股票智能分析系统,daily_stock_analysis,Docker,轩辕镜像,自选股,决策仪表盘,私有化部署,部署教程 | 发布时间: 2026-11-24 10:44:29*
 
 > 股票智能分析系统是一款面向自选股的开源分析工具，旨在把行情、新闻和技术指标收成一份决策报告，并在网页工作台里查看、追问和回测。本文将介绍如何通过 Docker Compose 部署股票智能分析系统，搭建自选股分析服务，帮助个人在自己的服务器上查看报告，适合家用 NAS、云服务器，以及希望把分析留在本机的场景。

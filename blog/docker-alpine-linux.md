@@ -1,6 +1,6 @@
 # 基于 Docker 部署 Alpine Linux：从入门到实践
 
-![基于 Docker 部署 Alpine Linux：从入门到实践](https://imgs.xuanyuan.cloud/docker/blog/docker-alpine-linux.png)
+![基于 Docker 部署 Alpine Linux：从入门到实践](https://imgs.xuanyuan.cloud/docker/blog/docker-alpine-linux.webp)
 
 *分类: Docker部署教程 | 标签: alpine-linux,docker,部署教程 | 发布时间: 2025-10-10 03:04:36*
 

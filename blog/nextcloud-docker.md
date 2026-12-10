@@ -1,6 +1,6 @@
 # Nextcloud Docker 容器化部署指南
 
-![Nextcloud Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nextcloud.png)
+![Nextcloud Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nextcloud.webp)
 
 *分类: Docker部署教程 | 标签: nextcloud,docker,部署教程 | 发布时间: 2025-12-15 05:48:16*
 

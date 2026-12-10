@@ -1,6 +1,6 @@
 # Portainer-CE 中文版 Docker 容器化部署指南
 
-![Portainer-CE 中文版 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-portainer-ce-cn.png)
+![Portainer-CE 中文版 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-portainer-ce-cn.webp)
 
 *分类: Docker部署教程 | 标签: portainer-ce,docker,部署教程 | 发布时间: 2025-12-14 13:03:16*
 

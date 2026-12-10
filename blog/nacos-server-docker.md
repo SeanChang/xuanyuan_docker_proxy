@@ -1,6 +1,6 @@
 # Nacos Server Docker 部署完整教程：从入门到精通
 
-![Nacos Server Docker 部署完整教程：从入门到精通](https://imgs.xuanyuan.cloud/docker/blog/docker-nacos.png)
+![Nacos Server Docker 部署完整教程：从入门到精通](https://imgs.xuanyuan.cloud/docker/blog/docker-nacos.webp)
 
 *分类: Docker部署教程 | 标签: nacos,docker,部署教程 | 发布时间: 2025-10-10 02:54:08*
 

@@ -1,6 +1,6 @@
 # Docker 部署 GitLab CE 完整版教程
 
-![Docker 部署 GitLab CE 完整版教程](https://imgs.xuanyuan.cloud/docker/blog/docker-gitlab.png)
+![Docker 部署 GitLab CE 完整版教程](https://imgs.xuanyuan.cloud/docker/blog/docker-gitlab.webp)
 
 *分类: Docker部署教程 | 标签: gitlab,docker,部署教程 | 发布时间: 2025-12-03 07:44:58*
 

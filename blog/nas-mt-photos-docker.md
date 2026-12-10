@@ -1,6 +1,6 @@
 # 群晖 NAS 自建照片库？群晖 MT Photos Docker 部署实测记录
 
-![群晖 NAS 自建照片库？群晖 MT Photos Docker 部署实测记录](https://imgs.xuanyuan.cloud/docker/blog/mt-photos.png)
+![群晖 NAS 自建照片库？群晖 MT Photos Docker 部署实测记录](https://imgs.xuanyuan.cloud/docker/blog/mt-photos.webp)
 
 *分类: Docker部署教程 | 标签: MT Photos, Docker,轩辕镜像,群晖,NAS,照片管理,私有化部署,部署教程 | 发布时间: 2026-07-08 05:14:46*
 

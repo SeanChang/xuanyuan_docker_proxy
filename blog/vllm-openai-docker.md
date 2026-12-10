@@ -1,6 +1,6 @@
 # vllm-openai Docker 部署全手册
 
-![vllm-openai Docker 部署全手册](https://imgs.xuanyuan.cloud/docker/blog/docker-vllm.png)
+![vllm-openai Docker 部署全手册](https://imgs.xuanyuan.cloud/docker/blog/docker-vllm.webp)
 
 *分类: Docker部署教程 | 标签: vllm-openai,docker,部署教程 | 发布时间: 2025-10-09 03:15:24*
 

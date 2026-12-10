@@ -1,6 +1,6 @@
 # Ollama 拉模型卡在 pulling manifest：3 种加速 + 实测耗时
 
-![Ollama 拉模型卡在 pulling manifest：3 种加速 + 实测耗时](https://imgs.xuanyuan.cloud/docker/blog/docker-ollama.png)
+![Ollama 拉模型卡在 pulling manifest：3 种加速 + 实测耗时](https://imgs.xuanyuan.cloud/docker/blog/docker-ollama.webp)
 
 *分类: Docker部署教程 | 标签: Ollama,pulling manifest,ollama国内镜像下载,魔搭,ModelScope,GGUF,轩辕镜像,大模型 | 发布时间: 2026-11-09 15:11:23*
 

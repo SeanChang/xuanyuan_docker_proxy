@@ -1,6 +1,6 @@
 # TRAEFIK Docker 容器化部署指南
 
-![TRAEFIK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-traefik.png)
+![TRAEFIK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-traefik.webp)
 
 *分类: Docker部署教程 | 标签: traefik,docker,部署教程 | 发布时间: 2025-12-06 15:49:29*
 

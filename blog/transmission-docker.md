@@ -1,6 +1,6 @@
 # Transmission Docker 容器化部署指南
 
-![Transmission Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-transmission.png)
+![Transmission Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-transmission.webp)
 
 *分类: Docker部署教程 | 标签: transmission,docker,部署教程 | 发布时间: 2025-12-14 12:25:46*
 

@@ -1,6 +1,6 @@
 # Lucky Docker 部署文档
 
-![Lucky Docker 部署文档](https://imgs.xuanyuan.cloud/docker/blog/docker-lucky.png)
+![Lucky Docker 部署文档](https://imgs.xuanyuan.cloud/docker/blog/docker-lucky.webp)
 
 *分类: Docker部署教程 | 标签: lucky,docker,部署教程 | 发布时间: 2025-10-07 14:07:06*
 

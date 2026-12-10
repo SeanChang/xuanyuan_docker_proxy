@@ -1,6 +1,6 @@
 # Docker 容器化部署 QINGLONG 面板指南
 
-![Docker 容器化部署 QINGLONG 面板指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qinglong.png)
+![Docker 容器化部署 QINGLONG 面板指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qinglong.webp)
 
 *分类: Docker部署教程 | 标签: qinglong,docker,部署教程 | 发布时间: 2025-11-09 11:02:10*
 

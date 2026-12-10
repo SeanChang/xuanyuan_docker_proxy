@@ -1,6 +1,6 @@
 # Apache Kafka Docker 容器化部署指南
 
-![Apache Kafka Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kafka.png)
+![Apache Kafka Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kafka.webp)
 
 *分类: Docker部署教程 | 标签: kafka,docker,部署教程 | 发布时间: 2025-12-03 08:04:30*
 

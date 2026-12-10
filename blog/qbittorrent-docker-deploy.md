@@ -1,6 +1,6 @@
 # 群晖 NAS 部署 qBittorrent：图形界面全程跟做，浏览器管理下载
 
-![群晖 NAS 部署 qBittorrent：图形界面全程跟做，浏览器管理下载](https://imgs.xuanyuan.cloud/docker/blog/qbittorrent.png)
+![群晖 NAS 部署 qBittorrent：图形界面全程跟做，浏览器管理下载](https://imgs.xuanyuan.cloud/docker/blog/qbittorrent.webp)
 
 *分类: Docker部署教程 | 标签: qBittorrent,Docker,轩辕镜像,群晖,NAS,BT下载,私有化部署,部署教程 | 发布时间: 2026-07-13 08:45:30*
 

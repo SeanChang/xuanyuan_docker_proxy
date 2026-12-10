@@ -1,6 +1,6 @@
 # qBittorrent Docker 企业级部署（生产环境终版）
 
-![qBittorrent Docker 企业级部署（生产环境终版）](https://imgs.xuanyuan.cloud/docker/blog/docker-qbittorrent.png)
+![qBittorrent Docker 企业级部署（生产环境终版）](https://imgs.xuanyuan.cloud/docker/blog/docker-qbittorrent.webp)
 
 *分类: Docker部署教程 | 标签: qBittorrent,docker,部署教程 | 发布时间: 2025-10-03 12:53:27*
 

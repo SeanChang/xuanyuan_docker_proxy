@@ -1,6 +1,6 @@
 # PGVECTOR Docker 容器化部署指南
 
-![PGVECTOR Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pgvector.png)
+![PGVECTOR Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pgvector.webp)
 
 *分类: Docker部署教程 | 标签: pgvector,docker,部署教程 | 发布时间: 2025-11-11 07:55:58*
 

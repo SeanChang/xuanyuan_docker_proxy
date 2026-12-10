@@ -1,6 +1,6 @@
 # MySQL Docker 容器化部署全指南
 
-![MySQL Docker 容器化部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mysql.png)
+![MySQL Docker 容器化部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mysql.webp)
 
 *分类: Docker部署教程 | 标签: mysql,docker,数据库,部署教程,library | 发布时间: 2025-10-02 12:23:14*
 

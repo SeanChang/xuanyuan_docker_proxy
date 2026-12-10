@@ -1,6 +1,6 @@
 # SUN-PANEL Docker 容器化部署指南
 
-![SUN-PANEL Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-sun-panel.png)
+![SUN-PANEL Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-sun-panel.webp)
 
 *分类: Docker部署教程 | 标签: sun-panel,docker,部署教程 | 发布时间: 2025-11-11 08:42:03*
 

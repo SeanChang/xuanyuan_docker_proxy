@@ -1,6 +1,6 @@
 # LinuxServer.io Webtop Docker容器化部署指南：基于浏览器的Linux桌面环境
 
-![LinuxServer.io Webtop Docker容器化部署指南：基于浏览器的Linux桌面环境](https://imgs.xuanyuan.cloud/docker/blog/docker-webtop.png)
+![LinuxServer.io Webtop Docker容器化部署指南：基于浏览器的Linux桌面环境](https://imgs.xuanyuan.cloud/docker/blog/docker-webtop.webp)
 
 *分类: Docker部署教程 | 标签: webtop,docker,部署教程 | 发布时间: 2025-12-15 05:55:37*
 

@@ -1,6 +1,6 @@
 # Docker 部署 Open WebUI + Ollama 完整教程（Windows / Linux 通用）—— 打造自己的本地OpenAI
 
-![Docker 部署 Open WebUI + Ollama 完整教程（Windows / Linux 通用）—— 打造自己的本地OpenAI](https://imgs.xuanyuan.cloud/docker/blog/docker-open-webui-ollama-1.png)
+![Docker 部署 Open WebUI + Ollama 完整教程（Windows / Linux 通用）—— 打造自己的本地OpenAI](https://imgs.xuanyuan.cloud/docker/blog/docker-open-webui-ollama-1.webp)
 
 *分类: Docker部署教程 | 标签: OpenWebUI,Ollama,部署教程,部署方案,一键部署 | 发布时间: 2026-04-23 15:06:47*
 

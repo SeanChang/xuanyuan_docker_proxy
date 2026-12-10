@@ -1,6 +1,6 @@
 # MUSIC_TAG_WEB Docker 容器化部署指南
 
-![MUSIC_TAG_WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-music-tag-web.png)
+![MUSIC_TAG_WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-music-tag-web.webp)
 
 *分类: Docker部署教程 | 标签: music_tag_web,docker,部署教程 | 发布时间: 2025-12-14 03:04:41*
 

@@ -1,6 +1,6 @@
 # gitea Docker 容器化部署指南
 
-![gitea Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-gitea.png)
+![gitea Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-gitea.webp)
 
 *分类: Docker部署教程 | 标签: gitea,docker,部署教程 | 发布时间: 2025-12-02 08:00:17*
 

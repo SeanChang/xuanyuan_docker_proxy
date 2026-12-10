@@ -1,6 +1,6 @@
 # ETCD-HOST Docker 容器化部署指南
 
-![ETCD-HOST Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-etcd-host.png)
+![ETCD-HOST Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-etcd-host.webp)
 
 *分类: Docker部署教程 | 标签: etcd-host,docker,部署教程 | 发布时间: 2025-11-17 09:21:30*
 

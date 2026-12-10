@@ -1,6 +1,6 @@
 # 团队工单不想上 SaaS？Docker 跑个 Redmine，浏览器就能管项目
 
-![团队工单不想上 SaaS？Docker 跑个 Redmine，浏览器就能管项目](https://imgs.xuanyuan.cloud/docker/blog/redmine.png)
+![团队工单不想上 SaaS？Docker 跑个 Redmine，浏览器就能管项目](https://imgs.xuanyuan.cloud/docker/blog/redmine.webp)
 
 *分类: Docker部署教程 | 标签: Redmine,Docker,轩辕镜像,项目管理,工单,私有化部署,部署教程 | 发布时间: 2026-06-30 11:54:15*
 

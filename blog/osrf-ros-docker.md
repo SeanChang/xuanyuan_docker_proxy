@@ -1,6 +1,6 @@
 # OSRF ROS Docker 容器化部署指南：高效构建机器人操作系统环境
 
-![OSRF ROS Docker 容器化部署指南：高效构建机器人操作系统环境](https://imgs.xuanyuan.cloud/docker/blog/docker-osrf-ros.png)
+![OSRF ROS Docker 容器化部署指南：高效构建机器人操作系统环境](https://imgs.xuanyuan.cloud/docker/blog/docker-osrf-ros.webp)
 
 *分类: Docker部署教程 | 标签: osrf-ros,docker,部署教程 | 发布时间: 2025-12-11 04:05:41*
 

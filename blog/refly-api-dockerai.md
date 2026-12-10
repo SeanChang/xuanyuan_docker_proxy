@@ -1,6 +1,6 @@
 # REFLY-API Docker容器化部署指南：面向非技术创作者的AI工作流平台
 
-![REFLY-API Docker容器化部署指南：面向非技术创作者的AI工作流平台](https://imgs.xuanyuan.cloud/docker/blog/docker-refly-api.png)
+![REFLY-API Docker容器化部署指南：面向非技术创作者的AI工作流平台](https://imgs.xuanyuan.cloud/docker/blog/docker-refly-api.webp)
 
 *分类: Docker部署教程 | 标签: refly-api,docker,部署教程 | 发布时间: 2025-12-10 08:20:30*
 

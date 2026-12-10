@@ -1,6 +1,6 @@
 # Emby Media Server ARM32V7 Docker 容器化部署指南
 
-![Emby Media Server ARM32V7 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-emby-media-server.png)
+![Emby Media Server ARM32V7 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-emby-media-server.webp)
 
 *分类: Docker部署教程 | 标签: emby-media-server,docker,部署教程 | 发布时间: 2025-12-14 12:55:52*
 

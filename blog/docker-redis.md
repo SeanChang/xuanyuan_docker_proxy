@@ -1,6 +1,6 @@
 # Docker 部署 Redis：持久化、密码、远程访问与 compose
 
-![Docker 部署 Redis：持久化、密码、远程访问与 compose](https://imgs.xuanyuan.cloud/docker/blog/docker-redis.png)
+![Docker 部署 Redis：持久化、密码、远程访问与 compose](https://imgs.xuanyuan.cloud/docker/blog/docker-redis.webp)
 
 *分类: Docker部署教程 | 标签: redis,docker,部署教程 | 发布时间: 2025-10-03 06:24:12*
 

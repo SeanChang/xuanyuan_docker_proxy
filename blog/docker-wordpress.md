@@ -1,6 +1,6 @@
 # Docker 部署 WordPress 全流程教程
 
-![Docker 部署 WordPress 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-wordpress.png)
+![Docker 部署 WordPress 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-wordpress.webp)
 
 *分类: Docker部署教程 | 标签: wordPress,docker,部署教程 | 发布时间: 2025-10-23 13:43:41*
 

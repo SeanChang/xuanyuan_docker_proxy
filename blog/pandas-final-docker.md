@@ -1,6 +1,6 @@
 # PANDAS FINAL Docker 镜像部署指南
 
-![PANDAS FINAL Docker 镜像部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pandas_final.png)
+![PANDAS FINAL Docker 镜像部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pandas_final.webp)
 
 *分类: Docker部署教程 | 标签: pandas-final,docker,部署教程 | 发布时间: 2025-12-06 06:02:58*
 

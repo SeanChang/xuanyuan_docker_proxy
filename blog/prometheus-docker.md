@@ -1,6 +1,6 @@
 # Prometheus Docker 容器化部署指南
 
-![Prometheus Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-prometheus.png)
+![Prometheus Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-prometheus.webp)
 
 *分类: Docker部署教程 | 标签: prometheus,docker,部署教程 | 发布时间: 2025-11-29 02:16:54*
 

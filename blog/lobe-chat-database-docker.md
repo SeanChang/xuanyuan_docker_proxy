@@ -1,6 +1,6 @@
 # LOBE-CHAT-DATABASE Docker 容器化部署指南
 
-![LOBE-CHAT-DATABASE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-lobe-chat-database.png)
+![LOBE-CHAT-DATABASE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-lobe-chat-database.webp)
 
 *分类: Docker部署教程 | 标签: lobe-chat-database,docker,部署教程 | 发布时间: 2025-11-16 06:18:34*
 

@@ -1,6 +1,6 @@
 # OpenCode 企业级 Docker 部署完整指南
 
-![OpenCode 企业级 Docker 部署完整指南](https://imgs.xuanyuan.cloud/docker/blog/docker-opencode.png)
+![OpenCode 企业级 Docker 部署完整指南](https://imgs.xuanyuan.cloud/docker/blog/docker-opencode.webp)
 
 *分类: Docker部署教程 | 标签: opencode,人工智能,moltbot | 发布时间: 2026-01-25 10:30:44*
 

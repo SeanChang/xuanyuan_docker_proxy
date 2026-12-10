@@ -1,6 +1,6 @@
 # 超全 Docker 轩辕镜像源配置指南｜Windows/Mac/Linux一键搞定，拉镜像再也不卡顿
 
-![超全 Docker 轩辕镜像源配置指南｜Windows/Mac/Linux一键搞定，拉镜像再也不卡顿](https://imgs.xuanyuan.cloud/docker/blog/docker-win-mac-linux.png)
+![超全 Docker 轩辕镜像源配置指南｜Windows/Mac/Linux一键搞定，拉镜像再也不卡顿](https://imgs.xuanyuan.cloud/docker/blog/docker-win-mac-linux.webp)
 
 *分类: Docker部署教程 | 标签: 轩辕镜像,教程 | 发布时间: 2026-03-18 13:21:04*
 

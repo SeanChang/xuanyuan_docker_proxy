@@ -1,6 +1,6 @@
 # Visual Studio Code Docker 容器化部署指南
 
-![Visual Studio Code Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-vs-code-server.png)
+![Visual Studio Code Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-vs-code-server.webp)
 
 *分类: Docker部署教程 | 标签: vs-code-server,Java,部署教程,code | 发布时间: 2025-12-15 13:08:42*
 

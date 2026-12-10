@@ -1,6 +1,6 @@
 # SQUID Docker 容器化部署指南
 
-![SQUID Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-ubuntu-squid.png)
+![SQUID Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-ubuntu-squid.webp)
 
 *分类: Docker部署教程 | 标签: squid,docker,部署教程 | 发布时间: 2025-12-05 04:05:57*
 

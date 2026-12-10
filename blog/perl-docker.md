@@ -1,6 +1,6 @@
 # PERL Docker 容器化部署指南
 
-![PERL Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-perl.png)
+![PERL Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-perl.webp)
 
 *分类: Docker部署教程 | 标签: perl,docker,部署教程 | 发布时间: 2025-11-08 12:26:11*
 

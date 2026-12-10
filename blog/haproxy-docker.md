@@ -1,6 +1,6 @@
 # HAPROXY Docker 容器化部署指南：从入门到生产环境实践
 
-![HAPROXY Docker 容器化部署指南：从入门到生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-haproxy.png)
+![HAPROXY Docker 容器化部署指南：从入门到生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-haproxy.webp)
 
 *分类: Docker部署教程 | 标签: haproxy,docker,部署教程 | 发布时间: 2025-12-13 06:23:01*
 

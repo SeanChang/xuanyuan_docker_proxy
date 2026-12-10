@@ -1,6 +1,6 @@
 # Docker 部署 SonarQube：轻松搭建代码质量与安全分析平台
 
-![Docker 部署 SonarQube：轻松搭建代码质量与安全分析平台](https://imgs.xuanyuan.cloud/docker/blog/docker-sonarqube.png)
+![Docker 部署 SonarQube：轻松搭建代码质量与安全分析平台](https://imgs.xuanyuan.cloud/docker/blog/docker-sonarqube.webp)
 
 *分类: Docker部署教程 | 标签: SonarQube,library/sonarqube,Docker,轩辕镜像,代码质量,私有化部署,部署教程 | 发布时间: 2026-04-26 05:24:59*
 

@@ -1,6 +1,6 @@
 # Golang 镜像拉取与 Docker 部署全教程
 
-![Golang 镜像拉取与 Docker 部署全教程](https://imgs.xuanyuan.cloud/docker/blog/docker-golang.png)
+![Golang 镜像拉取与 Docker 部署全教程](https://imgs.xuanyuan.cloud/docker/blog/docker-golang.webp)
 
 *分类: Docker部署教程 | 标签: Golang,docker,部署教程 | 发布时间: 2025-10-10 02:27:25*
 

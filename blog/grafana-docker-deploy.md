@@ -1,6 +1,6 @@
 # 指标日志一屏看清：Docker 部署 Grafana 可视化平台
 
-![指标日志一屏看清：Docker 部署 Grafana 可视化平台](https://imgs.xuanyuan.cloud/docker/blog/grafana.png)
+![指标日志一屏看清：Docker 部署 Grafana 可视化平台](https://imgs.xuanyuan.cloud/docker/blog/grafana.webp)
 
 *分类: Docker部署教程 | 标签: Grafana,Docker,轩辕镜像,监控可视化,可观测性,私有化部署,部署教程 | 发布时间: 2026-07-14 08:24:08*
 

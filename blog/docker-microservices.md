@@ -1,6 +1,6 @@
 # Docker 部署微服务项目保姆级教程
 
-![Docker 部署微服务项目保姆级教程](https://imgs.xuanyuan.cloud/docker/blog/docker-mico.png)
+![Docker 部署微服务项目保姆级教程](https://imgs.xuanyuan.cloud/docker/blog/docker-mico.webp)
 
 *分类: Docker部署教程 | 标签: microservices,docker,部署教程 | 发布时间: 2025-10-20 05:08:47*
 

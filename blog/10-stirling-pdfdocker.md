@@ -1,6 +1,6 @@
 # 10 分钟上手 Stirling PDF：Docker 一键部署，浏览器里合并压缩加水印
 
-![10 分钟上手 Stirling PDF：Docker 一键部署，浏览器里合并压缩加水印](https://imgs.xuanyuan.cloud/docker/blog/stirling-pdf.png)
+![10 分钟上手 Stirling PDF：Docker 一键部署，浏览器里合并压缩加水印](https://imgs.xuanyuan.cloud/docker/blog/stirling-pdf.webp)
 
 *分类: Docker部署教程 | 标签: Stirling PDF,Docker,轩辕镜像,PDF工具,ultra-lite,部署教程 | 发布时间: 2026-06-24 14:55:12*
 

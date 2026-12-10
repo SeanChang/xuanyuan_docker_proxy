@@ -1,6 +1,6 @@
 # SGLANG Docker容器化部署指南
 
-![SGLANG Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-sglang.png)
+![SGLANG Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-sglang.webp)
 
 *分类: Docker部署教程 | 标签: sglang,docker,部署教程 | 发布时间: 2025-11-08 11:35:29*
 

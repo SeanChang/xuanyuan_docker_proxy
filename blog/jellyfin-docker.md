@@ -1,6 +1,6 @@
 # jellyfin Docker 容器化部署指南
 
-![jellyfin Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-jellyfin.png)
+![jellyfin Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-jellyfin.webp)
 
 *分类: Docker部署教程 | 标签: jellyfin,docker,部署教程 | 发布时间: 2025-12-11 04:14:39*
 

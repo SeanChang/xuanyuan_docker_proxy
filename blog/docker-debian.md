@@ -1,6 +1,6 @@
 # Docker 部署 Debian 全流程教程
 
-![Docker 部署 Debian 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-debian.png)
+![Docker 部署 Debian 全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-debian.webp)
 
 *分类: Docker部署教程 | 标签: debian,docker,部署教程 | 发布时间: 2025-10-24 05:33:49*
 

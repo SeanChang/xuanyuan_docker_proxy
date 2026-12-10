@@ -1,6 +1,6 @@
 # Docker 部署 Hermes Agent 完整指南（Windows / Linux 通用）
 
-![Docker 部署 Hermes Agent 完整指南（Windows / Linux 通用）](https://imgs.xuanyuan.cloud/docker/blog/docker-hermes-agent.png)
+![Docker 部署 Hermes Agent 完整指南（Windows / Linux 通用）](https://imgs.xuanyuan.cloud/docker/blog/docker-hermes-agent.webp)
 
 *分类: Docker部署教程 | 标签: OpenClaw,AI,Hermes,hermes-agent,部署教程 | 发布时间: 2026-04-20 07:46:03*
 

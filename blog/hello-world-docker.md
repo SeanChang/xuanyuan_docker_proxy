@@ -1,6 +1,6 @@
 # HELLO-WORLD Docker 容器化部署指南
 
-![HELLO-WORLD Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-hello-world.png)
+![HELLO-WORLD Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-hello-world.webp)
 
 *分类: Docker部署教程 | 标签: hello-world,library,部署教程 | 发布时间: 2025-12-17 07:28:54*
 

@@ -1,6 +1,6 @@
 # Docker 部署 File Browser：轻松搭建 Web 文件管理平台
 
-![Docker 部署 File Browser：轻松搭建 Web 文件管理平台](https://imgs.xuanyuan.cloud/docker/blog/filebrowser.png)
+![Docker 部署 File Browser：轻松搭建 Web 文件管理平台](https://imgs.xuanyuan.cloud/docker/blog/filebrowser.webp)
 
 *分类: Docker部署教程 | 标签: File Browser,filebrowser/filebrowser,Docker,轩辕镜像,文件管理,私有化部署,部署教程 | 发布时间: 2026-06-29 13:33:15*
 

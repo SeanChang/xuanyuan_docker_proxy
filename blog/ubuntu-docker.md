@@ -1,6 +1,6 @@
 # Ubuntu Docker 容器化部署教程
 
-![Ubuntu Docker 容器化部署教程](https://imgs.xuanyuan.cloud/docker/blog/docker-ubuntu.png)
+![Ubuntu Docker 容器化部署教程](https://imgs.xuanyuan.cloud/docker/blog/docker-ubuntu.webp)
 
 *分类: Docker部署教程 | 标签: ubuntu,docker,部署教程 | 发布时间: 2025-10-10 02:33:47*
 

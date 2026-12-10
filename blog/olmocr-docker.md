@@ -1,6 +1,6 @@
 # OLMOCR Docker 容器化部署指南：高效文档识别工具的容器化实践
 
-![OLMOCR Docker 容器化部署指南：高效文档识别工具的容器化实践](https://imgs.xuanyuan.cloud/docker/blog/docker-olmocr.png)
+![OLMOCR Docker 容器化部署指南：高效文档识别工具的容器化实践](https://imgs.xuanyuan.cloud/docker/blog/docker-olmocr.webp)
 
 *分类: Docker部署教程 | 标签: olmocr,docker,部署教程 | 发布时间: 2025-12-11 03:41:12*
 

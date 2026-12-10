@@ -1,6 +1,6 @@
 # AstrBot Docker 容器化部署指南
 
-![AstrBot Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-astrbot.png)
+![AstrBot Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-astrbot.webp)
 
 *分类: Docker部署教程 | 标签: astrbot,部署教程 | 发布时间: 2025-12-17 07:40:30*
 

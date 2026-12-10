@@ -1,6 +1,6 @@
 # Rancher 容器化部署指南：基于 Docker 的生产环境实践
 
-![Rancher 容器化部署指南：基于 Docker 的生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-rancher.png)
+![Rancher 容器化部署指南：基于 Docker 的生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-rancher.webp)
 
 *分类: Docker部署教程 | 标签: rancher,docker,部署教程 | 发布时间: 2025-12-14 02:58:07*
 

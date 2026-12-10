@@ -1,6 +1,6 @@
 # 飞书/钉钉/QQ 机器人一站式搞定！OpenClaw Docker 部署教程
 
-![飞书/钉钉/QQ 机器人一站式搞定！OpenClaw Docker 部署教程](https://imgs.xuanyuan.cloud/docker/blog/docker-openclaw-im.png)
+![飞书/钉钉/QQ 机器人一站式搞定！OpenClaw Docker 部署教程](https://imgs.xuanyuan.cloud/docker/blog/docker-openclaw-im.webp)
 
 *分类: Docker部署教程 | 标签: OpenClaw,AI,部署教程,飞书,钉钉,QQ | 发布时间: 2026-03-06 02:54:25*
 

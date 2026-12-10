@@ -1,6 +1,6 @@
 # 给 Hermes Agent 装个可视化面板！Docker 一键部署 Hermes WebUI 完整教程（Windows\+Linux 双环境）
 
-![给 Hermes Agent 装个可视化面板！Docker 一键部署 Hermes WebUI 完整教程（Windows\+Linux 双环境）](https://imgs.xuanyuan.cloud/docker/blog/docker-hermes-webui-1.png)
+![给 Hermes Agent 装个可视化面板！Docker 一键部署 Hermes WebUI 完整教程（Windows\+Linux 双环境）](https://imgs.xuanyuan.cloud/docker/blog/docker-hermes-webui-1.webp)
 
 *分类: Docker部署教程 | 标签: Hermes-Agent,部署教程,部署文档 | 发布时间: 2026-04-23 06:16:28*
 

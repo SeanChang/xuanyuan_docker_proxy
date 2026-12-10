@@ -1,6 +1,6 @@
 # PAPERMERGE Docker 容器化部署指南
 
-![PAPERMERGE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-papermerge.png)
+![PAPERMERGE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-papermerge.webp)
 
 *分类: Docker部署教程 | 标签: papermerge,docker,部署教程 | 发布时间: 2025-12-07 15:03:01*
 

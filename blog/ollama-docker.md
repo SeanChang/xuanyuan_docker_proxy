@@ -1,6 +1,6 @@
 # OLLAMA Docker 容器化部署指南
 
-![OLLAMA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-ollama.png)
+![OLLAMA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-ollama.webp)
 
 *分类: Docker部署教程 | 标签: ollama,docker,部署教程 | 发布时间: 2025-12-03 02:44:14*
 

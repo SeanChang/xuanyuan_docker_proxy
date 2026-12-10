@@ -1,6 +1,6 @@
 # Docker Compose 部署雷池 SafeLine WAF：浏览器即可完成网站安全管理
 
-![Docker Compose 部署雷池 SafeLine WAF：浏览器即可完成网站安全管理](https://imgs.xuanyuan.cloud/docker/blog/safeline.png)
+![Docker Compose 部署雷池 SafeLine WAF：浏览器即可完成网站安全管理](https://imgs.xuanyuan.cloud/docker/blog/safeline.webp)
 
 *分类: Docker部署教程 | 标签: SafeLine,雷池,WAF,Docker,Docker Compose,轩辕镜像,网站防火墙,私有化部署,部署教程 | 发布时间: 2026-07-17 02:20:44*
 

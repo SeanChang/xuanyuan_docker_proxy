@@ -1,6 +1,6 @@
 # Linux 服务器没桌面？Docker 跑个 Webtop，浏览器里就是图形桌面
 
-![Linux 服务器没桌面？Docker 跑个 Webtop，浏览器里就是图形桌面](https://imgs.xuanyuan.cloud/docker/blog/webtop.png)
+![Linux 服务器没桌面？Docker 跑个 Webtop，浏览器里就是图形桌面](https://imgs.xuanyuan.cloud/docker/blog/webtop.webp)
 
 *分类: Docker部署教程 | 标签: Webtop,Docker,轩辕镜像,远程桌面,图形化管理,私有化部署,部署教程 | 发布时间: 2026-07-03 02:35:18*
 

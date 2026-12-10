@@ -1,6 +1,6 @@
 # PILLOW_FINAL Docker 镜像部署指南：高效图像处理环境配置
 
-![PILLOW_FINAL Docker 镜像部署指南：高效图像处理环境配置](https://imgs.xuanyuan.cloud/docker/blog/docker-pillow_final.png)
+![PILLOW_FINAL Docker 镜像部署指南：高效图像处理环境配置](https://imgs.xuanyuan.cloud/docker/blog/docker-pillow_final.webp)
 
 *分类: Docker部署教程 | 标签: pillow_final,docker,部署教程 | 发布时间: 2025-12-06 06:19:52*
 

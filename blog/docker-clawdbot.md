@@ -1,6 +1,6 @@
 # 使用 Docker 部署 Clawdbot（官方推荐方式）
 
-![使用 Docker 部署 Clawdbot（官方推荐方式）](https://imgs.xuanyuan.cloud/docker/blog/docker-clawdbot.png)
+![使用 Docker 部署 Clawdbot（官方推荐方式）](https://imgs.xuanyuan.cloud/docker/blog/docker-clawdbot.webp)
 
 *分类: Docker部署教程 | 标签: clawdbot,moltbot,人工智能 | 发布时间: 2026-01-25 09:33:33*
 

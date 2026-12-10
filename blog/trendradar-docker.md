@@ -1,6 +1,6 @@
 # TRENDRADAR Docker 容器化部署指南
 
-![TRENDRADAR Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-trendradar.png)
+![TRENDRADAR Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-trendradar.webp)
 
 *分类: Docker部署教程 | 标签: trendradar,docker,部署教程 | 发布时间: 2025-11-16 04:55:03*
 

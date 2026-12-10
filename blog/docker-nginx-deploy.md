@@ -1,6 +1,6 @@
 # 手把手教你使用 Docker 部署 Nginx 教程
 
-![手把手教你使用 Docker 部署 Nginx 教程](https://imgs.xuanyuan.cloud/docker/blog/docker-nginx.png)
+![手把手教你使用 Docker 部署 Nginx 教程](https://imgs.xuanyuan.cloud/docker/blog/docker-nginx.webp)
 
 *分类: Docker部署教程 | 标签: nginx,docker,部署教程,library | 发布时间: 2025-10-02 12:22:54*
 

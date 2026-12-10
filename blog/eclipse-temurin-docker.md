@@ -1,6 +1,6 @@
 # Eclipse Temurin OpenJDK Docker 容器化部署指南
 
-![Eclipse Temurin OpenJDK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-openjdk.png)
+![Eclipse Temurin OpenJDK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-openjdk.webp)
 
 *分类: Docker部署教程 | 标签: openjdk,eclipse-temurin,nginx,docker,部署教程 | 发布时间: 2025-11-26 05:32:17*
 

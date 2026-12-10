@@ -1,6 +1,6 @@
 # Docker 部署银河麒麟高级服务器操作系统（Kylin Linux）生产级全流程
 
-![Docker 部署银河麒麟高级服务器操作系统（Kylin Linux）生产级全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-kylin-linux.png)
+![Docker 部署银河麒麟高级服务器操作系统（Kylin Linux）生产级全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-kylin-linux.webp)
 
 *分类: Docker部署教程 | 标签: kylin,docker,部署教程 | 发布时间: 2025-10-27 03:51:37*
 

@@ -1,6 +1,6 @@
 # KIBANA Docker 容器化部署指南
 
-![KIBANA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kibana.png)
+![KIBANA Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kibana.webp)
 
 *分类: Docker部署教程 | 标签: kibana,docker,部署教程 | 发布时间: 2025-12-13 06:02:47*
 

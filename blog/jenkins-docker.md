@@ -1,6 +1,6 @@
 # Jenkins Docker 部署教程：搭建属于自己的 CI/CD 持续集成平台
 
-![Jenkins Docker 部署教程：搭建属于自己的 CI/CD 持续集成平台](https://imgs.xuanyuan.cloud/docker/blog/docker-jenkins.png)
+![Jenkins Docker 部署教程：搭建属于自己的 CI/CD 持续集成平台](https://imgs.xuanyuan.cloud/docker/blog/docker-jenkins.webp)
 
 *分类: Docker部署教程 | 标签: Jenkins,Docker,轩辕镜像,CI/CD,持续集成,私有化部署,部署教程 | 发布时间: 2025-12-02 03:45:05*
 

@@ -1,6 +1,6 @@
 # 2026 国内 Docker 镜像拉取指南：不只会配 daemon.json，这个站还给了 10 万个镜像的中文说明书
 
-![2026 国内 Docker 镜像拉取指南：不只会配 daemon.json，这个站还给了 10 万个镜像的中文说明书](https://imgs.xuanyuan.cloud/docker/blog/docker-2026-l.png)
+![2026 国内 Docker 镜像拉取指南：不只会配 daemon.json，这个站还给了 10 万个镜像的中文说明书](https://imgs.xuanyuan.cloud/docker/blog/docker-2026-l.webp)
 
 *分类: Docker部署教程 | 标签: Docker,容器,DevOps,群晖,NAS,镜像加速 | 发布时间: 2026-06-15 15:05:19*
 

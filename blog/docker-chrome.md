@@ -1,6 +1,6 @@
 # Docker 部署 Chrome：轻松搭建远程浏览器
 
-![Docker 部署 Chrome：轻松搭建远程浏览器](https://imgs.xuanyuan.cloud/docker/blog/docker-linuxserver-chrome.png)
+![Docker 部署 Chrome：轻松搭建远程浏览器](https://imgs.xuanyuan.cloud/docker/blog/docker-linuxserver-chrome.webp)
 
 *分类: Docker部署教程 | 标签: Chrome,linuxserver/chrome,Docker,轩辕镜像,远程浏览器,私有化部署,部署教程 | 发布时间: 2026-06-16 03:02:27*
 

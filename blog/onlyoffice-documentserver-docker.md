@@ -1,6 +1,6 @@
 # onlyoffice Ubuntu Docker 容器化部署指南
 
-![onlyoffice Ubuntu Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/onlyoffice.png)
+![onlyoffice Ubuntu Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/onlyoffice.webp)
 
 *分类: Docker部署教程 | 标签: onlyoffice-documentserver,docker,部署教程 | 发布时间: 2025-12-10 06:46:38*
 

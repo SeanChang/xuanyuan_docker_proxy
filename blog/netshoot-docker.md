@@ -1,6 +1,6 @@
 # NETSHOOT Docker 容器化部署与网络故障排查指南
 
-![NETSHOOT Docker 容器化部署与网络故障排查指南](https://imgs.xuanyuan.cloud/docker/blog/docker-netshoot.png)
+![NETSHOOT Docker 容器化部署与网络故障排查指南](https://imgs.xuanyuan.cloud/docker/blog/docker-netshoot.webp)
 
 *分类: Docker部署教程 | 标签: netshoot,docker,部署教程 | 发布时间: 2025-12-14 03:15:07*
 

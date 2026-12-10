@@ -1,6 +1,6 @@
 # LAMP Docker 容器化部署指南
 
-![LAMP Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-lamp.png)
+![LAMP Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-lamp.webp)
 
 *分类: Docker部署教程 | 标签: lamp,docker,部署教程 | 发布时间: 2025-12-11 07:03:20*
 

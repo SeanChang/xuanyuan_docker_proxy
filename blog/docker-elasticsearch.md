@@ -1,6 +1,6 @@
 # Docker 部署 Elasticsearch 全流程手册
 
-![Docker 部署 Elasticsearch 全流程手册](https://imgs.xuanyuan.cloud/docker/blog/docker-elasticserch.png)
+![Docker 部署 Elasticsearch 全流程手册](https://imgs.xuanyuan.cloud/docker/blog/docker-elasticserch.webp)
 
 *分类: Docker部署教程 | 标签: elasticsearch,docker,部署教程 | 发布时间: 2025-10-22 06:19:02*
 

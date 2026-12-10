@@ -1,6 +1,6 @@
 # MAVEN Docker 容器化部署指南
 
-![MAVEN Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-maven.png)
+![MAVEN Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-maven.webp)
 
 *分类: Docker部署教程 | 标签: maven,docker,部署教程 | 发布时间: 2025-11-26 05:40:01*
 

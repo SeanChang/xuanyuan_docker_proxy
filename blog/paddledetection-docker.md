@@ -1,6 +1,6 @@
 # PADDLEDETECTION Docker 容器化部署指南
 
-![PADDLEDETECTION Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-paddlepaddle.png)
+![PADDLEDETECTION Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-paddlepaddle.webp)
 
 *分类: Docker部署教程 | 标签: paddledetection,docker,部署教程 | 发布时间: 2025-12-03 05:49:55*
 

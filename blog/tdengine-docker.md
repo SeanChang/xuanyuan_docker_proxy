@@ -1,6 +1,6 @@
 # TDengine Docker 容器化部署指南
 
-![TDengine Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-tdengine.png)
+![TDengine Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-tdengine.webp)
 
 *分类: Docker部署教程 | 标签: tdengine,部署教程,Java,IoT,Kubernetes | 发布时间: 2025-12-17 08:23:01*
 

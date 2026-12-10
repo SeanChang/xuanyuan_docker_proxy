@@ -1,6 +1,6 @@
 # BUSYBOX Docker 容器化部署指南
 
-![BUSYBOX Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-busybox.png)
+![BUSYBOX Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-busybox.webp)
 
 *分类: Docker部署教程 | 标签: busybox,docker,部署教程 | 发布时间: 2025-11-10 02:48:30*
 

@@ -1,6 +1,6 @@
 # FastSurfer Docker容器化部署指南
 
-![FastSurfer Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-fastsurfer.png)
+![FastSurfer Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-fastsurfer.webp)
 
 *分类: Docker部署教程 | 标签: fastsurfer,docker,部署教程 | 发布时间: 2025-12-14 10:41:52*
 

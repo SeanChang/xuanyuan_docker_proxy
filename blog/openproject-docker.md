@@ -1,6 +1,6 @@
 # OpenProject Docker 容器化部署指南：从快速启动到生产环境配置
 
-![OpenProject Docker 容器化部署指南：从快速启动到生产环境配置](https://imgs.xuanyuan.cloud/docker/blog/docker-openproject.png)
+![OpenProject Docker 容器化部署指南：从快速启动到生产环境配置](https://imgs.xuanyuan.cloud/docker/blog/docker-openproject.webp)
 
 *分类: Docker部署教程 | 标签: OpenProject,部署教程,项目管理 | 发布时间: 2026-02-03 03:10:05*
 

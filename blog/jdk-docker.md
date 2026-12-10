@@ -1,6 +1,6 @@
 # JDK Docker 容器化部署指南
 
-![JDK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-jdk.png)
+![JDK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-jdk.webp)
 
 *分类: Docker部署教程 | 标签: jdk,java,openjdk | 发布时间: 2025-12-18 08:59:25*
 

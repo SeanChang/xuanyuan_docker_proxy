@@ -1,6 +1,6 @@
 # Clawdbot/Moltbot Docker容器化部署指南：打造个人AI助手的完整方案
 
-![Clawdbot/Moltbot Docker容器化部署指南：打造个人AI助手的完整方案](https://imgs.xuanyuan.cloud/docker/blog/docker-moltbot.png)
+![Clawdbot/Moltbot Docker容器化部署指南：打造个人AI助手的完整方案](https://imgs.xuanyuan.cloud/docker/blog/docker-moltbot.webp)
 
 *分类: Docker部署教程 | 标签: moltbot,Clawdbot,人工智能 | 发布时间: 2026-01-29 12:58:46*
 

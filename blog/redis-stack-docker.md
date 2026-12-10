@@ -1,6 +1,6 @@
 # REDIS-STACK Docker 容器化部署指南
 
-![REDIS-STACK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-redis-stack.png)
+![REDIS-STACK Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-redis-stack.webp)
 
 *分类: Docker部署教程 | 标签: redis-stack,docker,部署教程 | 发布时间: 2025-12-10 08:33:04*
 

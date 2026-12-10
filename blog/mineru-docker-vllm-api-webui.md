@@ -1,6 +1,6 @@
 # MinerU Docker 部署指南：PDF 结构化解析服务实践
 
-![MinerU Docker 部署指南：PDF 结构化解析服务实践](https://imgs.xuanyuan.cloud/docker/blog/docker-mineru.png)
+![MinerU Docker 部署指南：PDF 结构化解析服务实践](https://imgs.xuanyuan.cloud/docker/blog/docker-mineru.webp)
 
 *分类: Docker部署教程 | 标签: mineru,部署教程,人工智能,vLLM | 发布时间: 2025-12-30 07:27:09*
 

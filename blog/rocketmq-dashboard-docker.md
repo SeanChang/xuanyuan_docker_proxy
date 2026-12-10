@@ -1,6 +1,6 @@
 # RocketMQ Dashboard Docker 容器化部署指南
 
-![RocketMQ Dashboard Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-rocketmq-dashboard.png)
+![RocketMQ Dashboard Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-rocketmq-dashboard.webp)
 
 *分类: Docker部署教程 | 标签: rocketmq-dashboard,docker,部署教程 | 发布时间: 2025-12-14 06:31:58*
 

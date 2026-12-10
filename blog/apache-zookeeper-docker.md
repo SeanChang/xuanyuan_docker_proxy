@@ -1,6 +1,6 @@
 # Apache ZooKeeper Docker 容器化部署指南
 
-![Apache ZooKeeper Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-zookeeper.png)
+![Apache ZooKeeper Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-zookeeper.webp)
 
 *分类: Docker部署教程 | 标签: apache-zookeeper,docker,部署教程 | 发布时间: 2025-12-13 06:08:26*
 

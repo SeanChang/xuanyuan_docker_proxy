@@ -1,6 +1,6 @@
 # Stirling PDF Docker 容器化部署指南：本地PDF编辑解决方案
 
-![Stirling PDF Docker 容器化部署指南：本地PDF编辑解决方案](https://imgs.xuanyuan.cloud/docker/blog/docker-s-pdf.png)
+![Stirling PDF Docker 容器化部署指南：本地PDF编辑解决方案](https://imgs.xuanyuan.cloud/docker/blog/docker-s-pdf.webp)
 
 *分类: Docker部署教程 | 标签: s-pdf,docker,部署教程 | 发布时间: 2025-12-14 12:30:37*
 

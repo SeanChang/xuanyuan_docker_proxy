@@ -1,6 +1,6 @@
 # 基于 Docker 的 MongoDB 部署与使用指南
 
-![基于 Docker 的 MongoDB 部署与使用指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mangodb.png)
+![基于 Docker 的 MongoDB 部署与使用指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mangodb.webp)
 
 *分类: Docker部署教程 | 标签: MongoDB,docker,部署教程 | 发布时间: 2025-10-04 08:28:06*
 

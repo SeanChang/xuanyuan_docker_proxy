@@ -1,6 +1,6 @@
 # Red Hat UBI8 镜像详解与 Docker 部署全流程
 
-![Red Hat UBI8 镜像详解与 Docker 部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-ubi8.png)
+![Red Hat UBI8 镜像详解与 Docker 部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-ubi8.webp)
 
 *分类: Docker部署教程 | 标签: red-hat-ubi8,docker,部署教程 | 发布时间: 2025-10-10 03:10:57*
 

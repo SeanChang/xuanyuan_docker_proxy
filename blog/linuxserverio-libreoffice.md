@@ -1,6 +1,6 @@
 # LinuxServer.io LibreOffice 容器化部署指南
 
-![LinuxServer.io LibreOffice 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-libreoffice.png)
+![LinuxServer.io LibreOffice 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-libreoffice.webp)
 
 *分类: Docker部署教程 | 标签: libreoffice,docker,部署教程 | 发布时间: 2025-12-13 06:58:06*
 

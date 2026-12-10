@@ -1,6 +1,6 @@
 # 网站被扫、被刷？Docker 部署 SamWaf 开源 WAF，一条命令护站
 
-![网站被扫、被刷？Docker 部署 SamWaf 开源 WAF，一条命令护站](https://imgs.xuanyuan.cloud/docker/blog/samwaf.png)
+![网站被扫、被刷？Docker 部署 SamWaf 开源 WAF，一条命令护站](https://imgs.xuanyuan.cloud/docker/blog/samwaf.webp)
 
 *分类: Docker部署教程 | 标签: SamWaf,WAF,Docker,轩辕镜像,网站防火墙,反向代理,私有化部署,部署教程 | 发布时间: 2026-07-12 13:43:12*
 

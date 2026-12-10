@@ -1,6 +1,6 @@
 # Linux for  egra Doc
 
-![Linux for  egra Doc](https://imgs.xuanyuan.cloud/docker/blog/docker-linux-for-Tegra.png)
+![Linux for  egra Doc](https://imgs.xuanyuan.cloud/docker/blog/docker-linux-for-Tegra.webp)
 
 *分类: Docker部署教程 | 标签: linux-for-tegra,docker,部署教程 | 发布时间: 2025-12-10 06:54:52*
 

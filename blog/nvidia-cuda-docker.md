@@ -1,6 +1,6 @@
 # NVIDIA CUDA 镜像 Docker 容器化部署全流程
 
-![NVIDIA CUDA 镜像 Docker 容器化部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-cuda.png)
+![NVIDIA CUDA 镜像 Docker 容器化部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-cuda.webp)
 
 *分类: Docker部署教程 | 标签: nvidia,cuda,docker,部署教程 | 发布时间: 2025-10-10 02:44:12*
 

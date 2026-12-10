@@ -1,6 +1,6 @@
 # SEAFILE-MC Docker 容器化部署指南
 
-![SEAFILE-MC Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-seafile-mc.png)
+![SEAFILE-MC Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-seafile-mc.webp)
 
 *分类: Docker部署教程 | 标签: seafile-mc,docker,部署教程 | 发布时间: 2025-12-06 16:00:05*
 

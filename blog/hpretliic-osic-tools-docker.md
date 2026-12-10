@@ -1,6 +1,6 @@
 # hpretl/iic-osic-tools  Docker 部署完整教程
 
-![hpretl/iic-osic-tools  Docker 部署完整教程](https://imgs.xuanyuan.cloud/docker/blog/docker-iic-osic-tools.png)
+![hpretl/iic-osic-tools  Docker 部署完整教程](https://imgs.xuanyuan.cloud/docker/blog/docker-iic-osic-tools.webp)
 
 *分类: Docker部署教程 | 标签: hpretliic-osic-tools,docker,部署教程 | 发布时间: 2025-10-10 03:33:09*
 

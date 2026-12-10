@@ -1,6 +1,6 @@
 # MINIOB Docker 容器化部署指南
 
-![MINIOB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-miniob.png)
+![MINIOB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-oceanbase-miniob.webp)
 
 *分类: Docker部署教程 | 标签: miniob,docker,部署教程 | 发布时间: 2025-11-26 06:02:13*
 

@@ -1,6 +1,6 @@
 # 1Panel Docker 容器化部署指南：轻松管理你的 Linux 服务器
 
-![1Panel Docker 容器化部署指南：轻松管理你的 Linux 服务器](https://imgs.xuanyuan.cloud/docker/blog/docker-1panel.png)
+![1Panel Docker 容器化部署指南：轻松管理你的 Linux 服务器](https://imgs.xuanyuan.cloud/docker/blog/docker-1panel.webp)
 
 *分类: Docker部署教程 | 标签: linux,部署教程 | 发布时间: 2026-03-11 13:05:57*
 

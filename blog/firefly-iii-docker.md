@@ -1,6 +1,6 @@
 # 个人财务管理工具 (Firefly III) Docker容器化部署指南
 
-![个人财务管理工具 (Firefly III) Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-firefly.png)
+![个人财务管理工具 (Firefly III) Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-firefly.webp)
 
 *分类: Docker部署教程 | 标签: firefly,docker,部署教程 | 发布时间: 2025-12-15 06:15:31*
 

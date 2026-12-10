@@ -1,6 +1,6 @@
 # Kubernetes Dashboard Docker 容器化部署指南
 
-![Kubernetes Dashboard Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kubernetes-dashboard.png)
+![Kubernetes Dashboard Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-kubernetes-dashboard.webp)
 
 *分类: Docker部署教程 | 标签: kubernetes-dashboard,docker,部署教程 | 发布时间: 2025-11-16 05:45:14*
 

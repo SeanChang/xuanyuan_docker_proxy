@@ -1,6 +1,6 @@
 # Falco Docker 容器化部署指南
 
-![Falco Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-falco.png)
+![Falco Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-falco.webp)
 
 *分类: Docker部署教程 | 标签: falco,docker,部署教程 | 发布时间: 2025-12-14 06:37:53*
 

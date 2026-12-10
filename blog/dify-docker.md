@@ -1,6 +1,6 @@
 # Dify 开源 LLM 应用开发平台企业级 Docker Compose 部署手册
 
-![Dify 开源 LLM 应用开发平台企业级 Docker Compose 部署手册](https://imgs.xuanyuan.cloud/docker/blog/docker-dify.png)
+![Dify 开源 LLM 应用开发平台企业级 Docker Compose 部署手册](https://imgs.xuanyuan.cloud/docker/blog/docker-dify.webp)
 
 *分类: Docker部署教程 | 标签: dify,部署教程 | 发布时间: 2025-10-07 02:41:29*
 

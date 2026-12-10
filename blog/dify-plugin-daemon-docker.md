@@ -1,6 +1,6 @@
 # DIFY-PLUGIN-DAEMON Docker 容器化部署指南
 
-![DIFY-PLUGIN-DAEMON Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-plugin-daemon.png)
+![DIFY-PLUGIN-DAEMON Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-plugin-daemon.webp)
 
 *分类: Docker部署教程 | 标签: dify-plugin-daemon,docker,部署教程 | 发布时间: 2025-12-03 05:32:37*
 

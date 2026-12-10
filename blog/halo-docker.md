@@ -1,6 +1,6 @@
 # HALO 开源建站工具 Docker 容器化部署指南
 
-![HALO 开源建站工具 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-halo.png)
+![HALO 开源建站工具 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-halo.webp)
 
 *分类: Docker部署教程 | 标签: halo,docker,部署教程 | 发布时间: 2025-12-14 14:09:04*
 

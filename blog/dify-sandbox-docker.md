@@ -1,6 +1,6 @@
 # DIFY-SANDBOX Docker 容器化部署指南
 
-![DIFY-SANDBOX Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-sandbox.png)
+![DIFY-SANDBOX Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-sandbox.webp)
 
 *分类: Docker部署教程 | 标签: dify-sandbox,docker,部署教程 | 发布时间: 2025-12-03 03:13:17*
 

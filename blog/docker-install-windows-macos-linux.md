@@ -1,6 +1,6 @@
 # Docker 官网下载与安装：三个平台分别怎么装，装完为什么会卡住
 
-![Docker 官网下载与安装：三个平台分别怎么装，装完为什么会卡住](https://imgs.xuanyuan.cloud/docker/blog/cover.png)
+![Docker 官网下载与安装：三个平台分别怎么装，装完为什么会卡住](https://imgs.xuanyuan.cloud/docker/blog/cover.webp)
 
 *分类: Docker部署教程 | 标签: docker 官网,docker 下载,docker 安装,docker desktop 下载,docker 是什么,docker 镜像加速,docker pull 卡住,docker 换源,linux 安装 docker,ubuntu 安装 docker | 发布时间: 2026-11-13 10:16:48*
 

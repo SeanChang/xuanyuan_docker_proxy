@@ -1,6 +1,6 @@
 # Docker Registry 企业级容器化部署与运维规范
 
-![Docker Registry 企业级容器化部署与运维规范](https://imgs.xuanyuan.cloud/docker/blog/docker-registry.png)
+![Docker Registry 企业级容器化部署与运维规范](https://imgs.xuanyuan.cloud/docker/blog/docker-registry.webp)
 
 *分类: Docker部署教程 | 标签: registry,docker,部署教程 | 发布时间: 2026-01-11 03:24:55*
 

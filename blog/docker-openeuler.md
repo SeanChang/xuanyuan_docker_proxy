@@ -1,6 +1,6 @@
 # Docker 部署 openEuler 教程及常见问题解决
 
-![Docker 部署 openEuler 教程及常见问题解决](https://imgs.xuanyuan.cloud/docker/blog/docker-openeuler.png)
+![Docker 部署 openEuler 教程及常见问题解决](https://imgs.xuanyuan.cloud/docker/blog/docker-openeuler.webp)
 
 *分类: Docker部署教程 | 标签: openeuler,docker,部署教程 | 发布时间: 2025-10-31 06:30:06*
 

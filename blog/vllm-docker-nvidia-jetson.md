@@ -1,6 +1,6 @@
 # VLLM Docker 容器化部署指南：在 NVIDIA Jetson 平台高效运行大语言模型推理服务
 
-![VLLM Docker 容器化部署指南：在 NVIDIA Jetson 平台高效运行大语言模型推理服务](https://imgs.xuanyuan.cloud/docker/blog/docker-dustynv-vllm.png)
+![VLLM Docker 容器化部署指南：在 NVIDIA Jetson 平台高效运行大语言模型推理服务](https://imgs.xuanyuan.cloud/docker/blog/docker-dustynv-vllm.webp)
 
 *分类: Docker部署教程 | 标签: vllm-docker-nvidia,docker,部署教程 | 发布时间: 2025-12-02 06:05:50*
 

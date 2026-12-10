@@ -1,6 +1,6 @@
 # 手把手教你在 Linux 上安装 Docker 与 Docker Compose（支持 Ubuntu、CentOS 等 11 个发行版） 
 
-![手把手教你在 Linux 上安装 Docker 与 Docker Compose（支持 Ubuntu、CentOS 等 11 个发行版） ](https://imgs.xuanyuan.cloud/docker/blog/docker-linux.png)
+![手把手教你在 Linux 上安装 Docker 与 Docker Compose（支持 Ubuntu、CentOS 等 11 个发行版） ](https://imgs.xuanyuan.cloud/docker/blog/docker-linux.webp)
 
 *分类: Docker部署教程 | 标签: docker Compose,docker,安装教程 | 发布时间: 2025-10-26 03:17:40*
 

@@ -1,6 +1,6 @@
 # REDISINSIGHT Docker 容器化部署指南
 
-![REDISINSIGHT Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-redisinsight.png)
+![REDISINSIGHT Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-redisinsight.webp)
 
 *分类: Docker部署教程 | 标签: redisinsight,docker,部署教程 | 发布时间: 2025-11-26 06:21:26*
 

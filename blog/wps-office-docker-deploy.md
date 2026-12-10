@@ -1,6 +1,6 @@
 # 不用安装 Office：Docker 部署 WPS，浏览器即可编辑 Word、Excel、PPT
 
-![不用安装 Office：Docker 部署 WPS，浏览器即可编辑 Word、Excel、PPT](https://imgs.xuanyuan.cloud/docker/blog/wps-office.png)
+![不用安装 Office：Docker 部署 WPS，浏览器即可编辑 Word、Excel、PPT](https://imgs.xuanyuan.cloud/docker/blog/wps-office.webp)
 
 *分类: Docker部署教程 | 标签: WPS Office,Docker,轩辕镜像,在线办公,远程桌面,私有化部署,部署教程 | 发布时间: 2026-07-13 03:49:15*
 

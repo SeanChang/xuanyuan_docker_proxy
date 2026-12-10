@@ -1,6 +1,6 @@
 # Apache IoTDB Docker 容器化部署指南：从入门到生产环境实践
 
-![Apache IoTDB Docker 容器化部署指南：从入门到生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-iotdb.png)
+![Apache IoTDB Docker 容器化部署指南：从入门到生产环境实践](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-iotdb.webp)
 
 *分类: Docker部署教程 | 标签: apache-iotdb,apache,部署教程 | 发布时间: 2025-12-18 12:44:40*
 

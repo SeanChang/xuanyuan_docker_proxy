@@ -1,6 +1,6 @@
 # LANGFUSE Docker 容器化部署指南
 
-![LANGFUSE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-langfuse.png)
+![LANGFUSE Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-langfuse.webp)
 
 *分类: Docker部署教程 | 标签: langfuse,docker,部署教程 | 发布时间: 2025-12-03 08:13:32*
 

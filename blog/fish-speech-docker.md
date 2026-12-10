@@ -1,6 +1,6 @@
 # Fish Speech Docker 容器化部署指南
 
-![Fish Speech Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-fish-speech.png)
+![Fish Speech Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-fish-speech.webp)
 
 *分类: Docker部署教程 | 标签: fish-speech-ziming,docker,部署教程,tts | 发布时间: 2025-12-13 06:13:46*
 

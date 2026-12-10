@@ -1,6 +1,6 @@
 # refly Docker 容器化部署指南
 
-![refly Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-reflyai.png)
+![refly Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-reflyai.webp)
 
 *分类: Docker部署教程 | 标签: refly,docker,部署教程 | 发布时间: 2025-12-10 08:14:46*
 

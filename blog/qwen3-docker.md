@@ -1,6 +1,6 @@
 # QWEN3 企业级 Docker 容器化部署指南
 
-![QWEN3 企业级 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qwen3.png)
+![QWEN3 企业级 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qwen3.webp)
 
 *分类: Docker部署教程 | 标签: qwen3,人工智能,Ai,大模型 | 发布时间: 2026-01-10 16:06:23*
 

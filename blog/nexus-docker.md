@@ -1,6 +1,6 @@
 # 手把手教你 Nexus 配置 Docker 镜像源｜对接轩辕镜像，内网提速超简单
 
-![手把手教你 Nexus 配置 Docker 镜像源｜对接轩辕镜像，内网提速超简单](https://imgs.xuanyuan.cloud/docker/blog/nexus/nexus-docker.png)
+![手把手教你 Nexus 配置 Docker 镜像源｜对接轩辕镜像，内网提速超简单](https://imgs.xuanyuan.cloud/docker/blog/nexus/nexus-docker.webp)
 
 *分类: Docker部署教程 | 标签: Nexus,镜像源,配置教程 | 发布时间: 2026-03-21 05:08:56*
 

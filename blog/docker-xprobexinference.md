@@ -1,6 +1,6 @@
 # 基于 Docker 部署 xprobe/xinference：从环境准备到实战操作
 
-![基于 Docker 部署 xprobe/xinference：从环境准备到实战操作](https://imgs.xuanyuan.cloud/docker/blog/docker-xinference.png)
+![基于 Docker 部署 xprobe/xinference：从环境准备到实战操作](https://imgs.xuanyuan.cloud/docker/blog/docker-xinference.webp)
 
 *分类: Docker部署教程 | 标签: xinference,docker,部署教程 | 发布时间: 2025-10-10 03:17:48*
 

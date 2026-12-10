@@ -1,6 +1,6 @@
 # STANDALONE-CHROME Docker 容器化部署指南
 
-![STANDALONE-CHROME Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-standalone-chrome.png)
+![STANDALONE-CHROME Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-standalone-chrome.webp)
 
 *分类: Docker部署教程 | 标签: standalone-chrome,docker,部署教程 | 发布时间: 2025-12-10 06:52:13*
 

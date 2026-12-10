@@ -1,6 +1,6 @@
 # Docker 部署 PostgreSQL 数据库教程
 
-![Docker 部署 PostgreSQL 数据库教程](https://imgs.xuanyuan.cloud/docker/blog/docker-postgresql.png)
+![Docker 部署 PostgreSQL 数据库教程](https://imgs.xuanyuan.cloud/docker/blog/docker-postgresql.webp)
 
 *分类: Docker部署教程 | 标签: PostgreSQL,docker,部署教程 | 发布时间: 2025-10-03 06:56:04*
 

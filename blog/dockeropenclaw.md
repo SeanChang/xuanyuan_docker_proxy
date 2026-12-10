@@ -1,6 +1,6 @@
 # 从零开始Docker部署OpenClaw：踩坑全记录+新手保姆级教程
 
-![从零开始Docker部署OpenClaw：踩坑全记录+新手保姆级教程](https://imgs.xuanyuan.cloud/docker/blog/docker-openclaw.png)
+![从零开始Docker部署OpenClaw：踩坑全记录+新手保姆级教程](https://imgs.xuanyuan.cloud/docker/blog/docker-openclaw.webp)
 
 *分类: Docker部署教程 | 标签: OpenClaw,AI,部署教程 | 发布时间: 2026-04-25 09:00:29*
 

@@ -1,6 +1,6 @@
 # Grafana Docker 部署全流程
 
-![Grafana Docker 部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-grafana.png)
+![Grafana Docker 部署全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-grafana.webp)
 
 *分类: Docker部署教程 | 标签: grafana,docker,部署教程 | 发布时间: 2025-10-08 06:43:54*
 

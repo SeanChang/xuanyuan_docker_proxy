@@ -1,6 +1,6 @@
 # Apache Flink Docker 容器化部署指南
 
-![Apache Flink Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-flink.png)
+![Apache Flink Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-apache-flink.webp)
 
 *分类: Docker部署教程 | 标签: apache-flink,docker,部署教程 | 发布时间: 2025-12-14 14:14:37*
 

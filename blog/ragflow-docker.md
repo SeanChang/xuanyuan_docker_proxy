@@ -1,6 +1,6 @@
 # 🚀 RAGFlow Docker 部署全流程教程
 
-![🚀 RAGFlow Docker 部署全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-ragflow.png)
+![🚀 RAGFlow Docker 部署全流程教程](https://imgs.xuanyuan.cloud/docker/blog/docker-ragflow.webp)
 
 *分类: Docker部署教程 | 标签: RAGFlow,docker,部署教程 | 发布时间: 2025-10-04 02:51:33*
 

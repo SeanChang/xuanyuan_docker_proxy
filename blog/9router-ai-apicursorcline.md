@@ -1,6 +1,6 @@
 # 告别多账号切换！用 9Router 一键把所有 AI 模型变成一个 API，Cursor/Cline 直接起飞
 
-![告别多账号切换！用 9Router 一键把所有 AI 模型变成一个 API，Cursor/Cline 直接起飞](https://imgs.xuanyuan.cloud/docker/blog/docker-9router.png)
+![告别多账号切换！用 9Router 一键把所有 AI 模型变成一个 API，Cursor/Cline 直接起飞](https://imgs.xuanyuan.cloud/docker/blog/docker-9router.webp)
 
 *分类: Docker部署教程 | 标签: OpenClaw,AI,9Router,部署教程 | 发布时间: 2026-05-20 06:30:30*
 

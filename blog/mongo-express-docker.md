@@ -1,6 +1,6 @@
 # MONGO-EXPRESS Docker 容器化部署指南
 
-![MONGO-EXPRESS Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mongo-express.png)
+![MONGO-EXPRESS Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mongo-express.webp)
 
 *分类: Docker部署教程 | 标签: mongo-express,docker,部署教程 | 发布时间: 2025-11-11 08:46:04*
 

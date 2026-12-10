@@ -1,6 +1,6 @@
 # 10 分钟用 Docker 跑起 Odoo！中小企业免费 ERP 部署实战
 
-![10 分钟用 Docker 跑起 Odoo！中小企业免费 ERP 部署实战](https://imgs.xuanyuan.cloud/docker/blog/docker-odoo.png)
+![10 分钟用 Docker 跑起 Odoo！中小企业免费 ERP 部署实战](https://imgs.xuanyuan.cloud/docker/blog/docker-odoo.webp)
 
 *分类: Docker部署教程 | 标签: Docker,Odoo,ERP,PostgreSQL | 发布时间: 2026-06-08 03:47:21*
 

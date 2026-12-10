@@ -1,6 +1,6 @@
 # SiYuan 思源笔记 Docker 部署终极指南：Windows+Linux 双平台
 
-![SiYuan 思源笔记 Docker 部署终极指南：Windows+Linux 双平台](https://imgs.xuanyuan.cloud/docker/blog/docker-siyuan.png)
+![SiYuan 思源笔记 Docker 部署终极指南：Windows+Linux 双平台](https://imgs.xuanyuan.cloud/docker/blog/docker-siyuan.webp)
 
 *分类: Docker部署教程 | 标签: siyuan,docker,部署教程 | 发布时间: 2025-12-03 06:17:39*
 

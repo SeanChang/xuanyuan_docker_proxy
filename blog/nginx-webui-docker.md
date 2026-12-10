@@ -1,6 +1,6 @@
 # NGINX WEBUI Docker容器化部署指南
 
-![NGINX WEBUI Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nginxwebui.png)
+![NGINX WEBUI Docker容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-nginxwebui.webp)
 
 *分类: Docker部署教程 | 标签: nginx,docker,部署教程 | 发布时间: 2025-11-09 17:10:03*
 

@@ -1,6 +1,6 @@
 # DIFY-WEB Docker 容器化部署指南
 
-![DIFY-WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-web.png)
+![DIFY-WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-dify-web.webp)
 
 *分类: Docker部署教程 | 标签: dify-web,docker,部署教程 | 发布时间: 2025-11-18 02:17:54*
 

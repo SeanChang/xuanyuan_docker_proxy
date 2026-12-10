@@ -1,6 +1,6 @@
 # PGADMIN4 Docker 容器化部署指南
 
-![PGADMIN4 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pgadmin4.png)
+![PGADMIN4 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-pgadmin4.webp)
 
 *分类: Docker部署教程 | 标签: pgadmin4,docker,部署教程 | 发布时间: 2025-11-30 02:39:38*
 

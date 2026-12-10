@@ -1,6 +1,6 @@
 # Docker 部署 Oracle Linux 实操全流程
 
-![Docker 部署 Oracle Linux 实操全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-oracle-linux.png)
+![Docker 部署 Oracle Linux 实操全流程](https://imgs.xuanyuan.cloud/docker/blog/docker-oracle-linux.webp)
 
 *分类: Docker部署教程 | 标签: oracle-linux,docker,部署教程 | 发布时间: 2025-10-26 06:32:24*
 

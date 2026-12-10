@@ -1,6 +1,6 @@
 # Milvus GUI ATTU Docker 容器化部署指南
 
-![Milvus GUI ATTU Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-attu.png)
+![Milvus GUI ATTU Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-attu.webp)
 
 *分类: Docker部署教程 | 标签: attu,docker,部署教程 | 发布时间: 2025-12-06 16:05:23*
 

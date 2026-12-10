@@ -1,6 +1,6 @@
 # 🚀 MinIO Docker 部署全指南
 
-![🚀 MinIO Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-minio.png)
+![🚀 MinIO Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-minio.webp)
 
 *分类: Docker部署教程 | 标签: MinIO,docker,部署教程 | 发布时间: 2025-10-07 02:58:22*
 

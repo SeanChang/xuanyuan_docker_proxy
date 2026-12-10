@@ -1,6 +1,6 @@
 # 5 分钟私有化部署 GLPI：IT 资产与服务台一键上线，免费开源资产管理
 
-![5 分钟私有化部署 GLPI：IT 资产与服务台一键上线，免费开源资产管理](https://imgs.xuanyuan.cloud/docker/blog/glpi.png)
+![5 分钟私有化部署 GLPI：IT 资产与服务台一键上线，免费开源资产管理](https://imgs.xuanyuan.cloud/docker/blog/glpi.webp)
 
 *分类: Docker部署教程 | 标签: GLPI,Docker,轩辕镜像,ITSM,资产管理,服务台,私有化部署,部署教程 | 发布时间: 2026-06-25 08:21:41*
 

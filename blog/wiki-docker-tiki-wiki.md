@@ -1,6 +1,6 @@
 # 想自建 Wiki 与知识库？Docker 部署 Tiki Wiki，浏览器就能协作
 
-![想自建 Wiki 与知识库？Docker 部署 Tiki Wiki，浏览器就能协作](https://imgs.xuanyuan.cloud/docker/blog/tikiwiki.png)
+![想自建 Wiki 与知识库？Docker 部署 Tiki Wiki，浏览器就能协作](https://imgs.xuanyuan.cloud/docker/blog/tikiwiki.webp)
 
 *分类: Docker部署教程 | 标签: Tiki Wiki,Docker,轩辕镜像,CMS, Wiki,知识库,私有化部署,部署教程 | 发布时间: 2026-07-08 04:09:44*
 

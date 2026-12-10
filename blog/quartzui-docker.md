@@ -1,6 +1,6 @@
 # QUARTZUI Docker 容器化部署指南
 
-![QUARTZUI Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-quartzui.png)
+![QUARTZUI Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-quartzui.webp)
 
 *分类: Docker部署教程 | 标签: quartzui,docker,部署教程 | 发布时间: 2025-12-02 03:31:15*
 

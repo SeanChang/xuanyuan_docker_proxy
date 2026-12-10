@@ -1,6 +1,6 @@
 # MySQL Server Docker 容器化部署指南
 
-![MySQL Server Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mysql-server.png)
+![MySQL Server Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-mysql-server.webp)
 
 *分类: Docker部署教程 | 标签: mysql-server,docker,部署教程 | 发布时间: 2025-11-26 08:06:50*
 

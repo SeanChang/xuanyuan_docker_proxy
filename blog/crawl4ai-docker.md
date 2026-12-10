@@ -1,6 +1,6 @@
 # Crawl4AI Docker 容器化部署指南
 
-![Crawl4AI Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-crawl4ai.png)
+![Crawl4AI Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-crawl4ai.webp)
 
 *分类: Docker部署教程 | 标签: crawl4ai,部署教程 | 发布时间: 2025-12-17 07:35:13*
 

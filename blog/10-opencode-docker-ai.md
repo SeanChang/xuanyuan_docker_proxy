@@ -1,6 +1,6 @@
 # 10 分钟上手 OpenCode：Docker 一键部署，浏览器里用 AI 写代码
 
-![10 分钟上手 OpenCode：Docker 一键部署，浏览器里用 AI 写代码](https://imgs.xuanyuan.cloud/docker/blog/opencode.png)
+![10 分钟上手 OpenCode：Docker 一键部署，浏览器里用 AI 写代码](https://imgs.xuanyuan.cloud/docker/blog/opencode.webp)
 
 *分类: Docker部署教程 | 标签: OpenCode,Docker,轩辕镜像,AI编程,openEuler,WSL | 发布时间: 2026-06-21 16:38:36*
 

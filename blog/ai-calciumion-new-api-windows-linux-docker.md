@@ -1,6 +1,6 @@
 # 轻量AI接口网关一键部署｜calciumion/new-api Windows/Linux Docker 部署全教程
 
-![轻量AI接口网关一键部署｜calciumion/new-api Windows/Linux Docker 部署全教程](https://imgs.xuanyuan.cloud/docker/blog/docker-newapi.png)
+![轻量AI接口网关一键部署｜calciumion/new-api Windows/Linux Docker 部署全教程](https://imgs.xuanyuan.cloud/docker/blog/docker-newapi.webp)
 
 *分类: Docker部署教程 | 标签: new-api,AI,部署教程,one-api | 发布时间: 2026-05-11 07:22:59*
 

@@ -1,6 +1,6 @@
 # CALIBRE-WEB Docker 容器化部署指南
 
-![CALIBRE-WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-calibre-web.png)
+![CALIBRE-WEB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-calibre-web.webp)
 
 *分类: Docker部署教程 | 标签: calibre-web,docker,部署教程 | 发布时间: 2025-12-11 08:26:02*
 

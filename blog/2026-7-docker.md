@@ -1,6 +1,6 @@
 # Docker 国内镜像源加速配置教程：daemon.json/containerd
 
-![Docker 国内镜像源加速配置教程：daemon.json/containerd](https://imgs.xuanyuan.cloud/docker/blog/docker-2026-7.png)
+![Docker 国内镜像源加速配置教程：daemon.json/containerd](https://imgs.xuanyuan.cloud/docker/blog/docker-2026-7.webp)
 
 *分类: Docker镜像源 | 标签: Docker,镜像加速,轩辕镜像,K8s,containerd | 发布时间: 2026-07-06 09:07:07*
 

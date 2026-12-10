@@ -1,6 +1,6 @@
 # Docker 部署 PHP 全手册
 
-![Docker 部署 PHP 全手册](https://imgs.xuanyuan.cloud/docker/blog/docker-php.png)
+![Docker 部署 PHP 全手册](https://imgs.xuanyuan.cloud/docker/blog/docker-php.webp)
 
 *分类: Docker部署教程 | 标签: php,docker,部署教程 | 发布时间: 2025-10-07 03:10:31*
 

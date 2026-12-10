@@ -1,6 +1,6 @@
 # 用 Docker 一键部署 Filestash：打造你的全能 Web 文件管理器
 
-![用 Docker 一键部署 Filestash：打造你的全能 Web 文件管理器](https://imgs.xuanyuan.cloud/docker/blog/docker-filestash.png)
+![用 Docker 一键部署 Filestash：打造你的全能 Web 文件管理器](https://imgs.xuanyuan.cloud/docker/blog/docker-filestash.webp)
 
 *分类: Docker部署教程 | 标签: Filestash,部署教程,文件管理 | 发布时间: 2026-04-23 02:15:44*
 

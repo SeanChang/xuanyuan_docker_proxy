@@ -1,6 +1,6 @@
 # HashiCorp Vault 镜像拉取与 Docker 部署全指南
 
-![HashiCorp Vault 镜像拉取与 Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-vault.png)
+![HashiCorp Vault 镜像拉取与 Docker 部署全指南](https://imgs.xuanyuan.cloud/docker/blog/docker-vault.webp)
 
 *分类: Docker部署教程 | 标签: vault,docker,部署教程 | 发布时间: 2025-10-15 07:53:43*
 

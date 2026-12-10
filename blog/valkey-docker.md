@@ -1,6 +1,6 @@
 # VALKEY Docker 容器化部署指南
 
-![VALKEY Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-valkey.png)
+![VALKEY Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-valkey.webp)
 
 *分类: Docker部署教程 | 标签: valkey,docker,部署教程 | 发布时间: 2025-12-09 07:00:59*
 

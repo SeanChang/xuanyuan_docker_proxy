@@ -1,6 +1,6 @@
 # QDRANT 向量搜索引擎 Docker 容器化部署指南
 
-![QDRANT 向量搜索引擎 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qdrant.png)
+![QDRANT 向量搜索引擎 Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-qdrant.webp)
 
 *分类: Docker部署教程 | 标签: qdrant,docker,部署教程 | 发布时间: 2025-12-09 07:45:13*
 

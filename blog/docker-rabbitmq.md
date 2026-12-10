@@ -1,6 +1,6 @@
 # 用Docker部署RabbitMQ的踩坑实录：从折腾2小时到10分钟搞定
 
-![用Docker部署RabbitMQ的踩坑实录：从折腾2小时到10分钟搞定](https://imgs.xuanyuan.cloud/docker/blog/docker-RabbitMQ.png)
+![用Docker部署RabbitMQ的踩坑实录：从折腾2小时到10分钟搞定](https://imgs.xuanyuan.cloud/docker/blog/docker-RabbitMQ.webp)
 
 *分类: Docker部署教程 | 标签: rabbitmq,docker,部署教程 | 发布时间: 2025-11-05 09:11:13*
 

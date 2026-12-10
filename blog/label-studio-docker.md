@@ -1,6 +1,6 @@
 # LABEL-STUDIO Docker 容器化部署指南
 
-![LABEL-STUDIO Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-label-studio.png)
+![LABEL-STUDIO Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-label-studio.webp)
 
 *分类: Docker部署教程 | 标签: label-studio,docker,部署教程 | 发布时间: 2025-12-10 07:15:54*
 

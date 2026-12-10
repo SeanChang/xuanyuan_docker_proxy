@@ -1,6 +1,6 @@
 # Apache RocketMQ Docker 容器化部署指南
 
-![Apache RocketMQ Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-rocketmq.png)
+![Apache RocketMQ Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-rocketmq.webp)
 
 *分类: Docker部署教程 | 标签: apache-rocketmq,docker,部署教程 | 发布时间: 2025-12-09 07:04:06*
 

@@ -1,6 +1,6 @@
 # InfluxDB Docker 容器化部署指南
 
-![InfluxDB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-influxdb.png)
+![InfluxDB Docker 容器化部署指南](https://imgs.xuanyuan.cloud/docker/blog/docker-influxdb.webp)
 
 *分类: Docker部署教程 | 标签: influxdb,docker,部署教程 | 发布时间: 2025-12-13 09:18:18*
 
