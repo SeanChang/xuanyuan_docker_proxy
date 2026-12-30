@@ -260,7 +260,6 @@ EOF
 print_xuanyuan_free_mirrors() {
   echo "  - https://docker.xuanyuan.me"
   echo "  - https://docker.m.daocloud.io"
-  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
 }
 
 # 恢复 /etc/docker/daemon.json 中与轩辕镜像相关的配置（需交互确认）
@@ -992,7 +991,6 @@ if [[ "$DETECTED_OS" == "Darwin" ]]; then
   echo '      "https://docker.m.daocloud.io"'
   echo '    ]'
   echo '  }'
-  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
   echo ""
   echo "  （默认 HTTPS，一般无需配置 insecure-registries）"
   echo "  5. 点击 Apply & Restart（应用并重启）"
@@ -1102,7 +1100,6 @@ if [[ "$DETECTED_OS" == MINGW* ]] || [[ "$DETECTED_OS" == MSYS* ]] || [[ "$DETEC
   echo '      "https://docker.m.daocloud.io"'
   echo '    ]'
   echo '  }'
-  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
   echo ""
   echo "  （默认 HTTPS，一般无需配置 insecure-registries）"
   echo "  5. 点击 Apply & Restart（应用并重启）"
