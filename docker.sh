@@ -11,6 +11,186 @@ handle_error() {
   return 0
 }
 
+# 系统、版本或架构暂不支持并退出时，提示用户提交工单以便后续适配
+print_unsupported_ticket_hint() {
+  echo "💡 若需适配本系统，请到轩辕镜像官网提交工单寻求支持："
+  echo "   https://xuanyuan.cloud/tickets"
+}
+
+# 读取 /etc/os-release 字段，去掉首尾引号
+kylin_os_field() {
+  local key="$1"
+  awk -F= -v key="$key" '
+    $1 == key {
+      val = substr($0, index($0, "=") + 1)
+      gsub(/^"|"$/, "", val)
+      print val
+      exit
+    }
+  ' /etc/os-release 2>/dev/null || true
+}
+
+# 银河麒麟桌面版与服务器版共用 ID=kylin，不能只靠 VERSION_ID 区分
+# 桌面版：ID_LIKE 含 debian/openKylin、名称含桌面/Desktop，或仅有 apt 而无 yum/dnf
+# 服务器版：名称含 Advanced Server，或存在 yum/dnf 且没有上述桌面特征
+detect_kylin_edition() {
+  KYLIN_EDITION="server"
+  [[ "$OS" == "kylin" ]] || return 0
+
+  local id_like name version pretty version_us blob
+  id_like="$(kylin_os_field ID_LIKE)"
+  name="$(kylin_os_field NAME)"
+  version="$(kylin_os_field VERSION)"
+  pretty="$(kylin_os_field PRETTY_NAME)"
+  version_us="$(kylin_os_field VERSION_US)"
+  blob="$name $version $pretty $version_us"
+
+  if printf '%s' "$blob" | grep -qi 'Advanced Server'; then
+    KYLIN_EDITION="server"
+    return 0
+  fi
+
+  if printf '%s' "$id_like" | grep -qiE 'debian|openkylin'; then
+    KYLIN_EDITION="desktop"
+    return 0
+  fi
+  if printf '%s' "$blob" | grep -qiE 'desktop|桌面'; then
+    KYLIN_EDITION="desktop"
+    return 0
+  fi
+  if command -v apt-get >/dev/null 2>&1 && ! command -v yum >/dev/null 2>&1 && ! command -v dnf >/dev/null 2>&1; then
+    KYLIN_EDITION="desktop"
+    return 0
+  fi
+
+  KYLIN_EDITION="server"
+}
+
+kylin_desktop_major() {
+  printf '%s' "$VERSION_ID" | grep -oE '[0-9]+' | head -1
+}
+
+# 桌面版 Docker 源必须映射到 Ubuntu suite，禁止使用 kylin / juniper / openkylin
+# V10 SP1 → focal；原版（juniper）→ xenial；无法判断 SP1 时默认 focal
+# V11 → noble
+resolve_kylin_desktop_docker_suite() {
+  local major pretty version version_us project ubuntu_codename version_codename blob
+  major="$(kylin_desktop_major)"
+  pretty="$(kylin_os_field PRETTY_NAME)"
+  version="$(kylin_os_field VERSION)"
+  version_us="$(kylin_os_field VERSION_US)"
+  project="$(kylin_os_field PROJECT_CODENAME)"
+  ubuntu_codename="$(kylin_os_field UBUNTU_CODENAME)"
+  version_codename="$(kylin_os_field VERSION_CODENAME)"
+  blob="$VERSION_ID $pretty $version $version_us $project $ubuntu_codename $version_codename"
+
+  if [[ "$VERSION_ID" =~ ^[Vv] ]]; then
+    KYLIN_VERSION_DISPLAY="$VERSION_ID"
+  else
+    KYLIN_VERSION_DISPLAY="V${VERSION_ID}"
+  fi
+
+  if [[ "$major" == "11" ]]; then
+    KYLIN_DOCKER_SUITE="noble"
+    KYLIN_SUITE_REASON="v11"
+    return 0
+  fi
+
+  if [[ "$major" != "10" ]]; then
+    echo "❌ 暂不支持银河麒麟桌面 ${KYLIN_VERSION_DISPLAY:-$VERSION_ID}"
+    echo "   本次适配桌面 V10（SP1→ubuntu/focal，原版→ubuntu/xenial）和 V11（ubuntu/noble）"
+    echo "   桌面版使用 apt，不会改走 yum/dnf"
+    print_unsupported_ticket_hint
+    exit 1
+  fi
+
+  if printf '%s' "$blob" | grep -qiE 'sp[[:space:]]*1' \
+     || [[ "$ubuntu_codename" == "focal" ]] \
+     || [[ "$version_codename" == "focal" ]]; then
+    KYLIN_DOCKER_SUITE="focal"
+    KYLIN_SUITE_REASON="sp1"
+    return 0
+  fi
+
+  if [[ "$ubuntu_codename" == "juniper" || "$ubuntu_codename" == "xenial" ]] \
+     || [[ "$version_codename" == "juniper" || "$version_codename" == "xenial" ]] \
+     || [[ "$project" == "juniper" ]]; then
+    KYLIN_DOCKER_SUITE="xenial"
+    KYLIN_SUITE_REASON="original"
+    return 0
+  fi
+
+  KYLIN_DOCKER_SUITE="focal"
+  KYLIN_SUITE_REASON="default"
+}
+
+print_kylin_v11_maintenance_hint() {
+  echo "❌ 银河麒麟桌面 V11 当前处于系统保护模式，无法修改 /usr"
+  echo "   2603 等版本默认启用 OSTree，普通模式下 apt 安装会被 ostree-pkgs-guard 拦截"
+  echo "   请先进入维护模式，再重新运行本脚本："
+  echo "   1. 查看当前模式：sudo mm-cli -s"
+  echo "   2. 打开维护模式：sudo mm-cli -o"
+  echo "   3. 重启后再执行安装脚本"
+  echo "   也可在图形界面打开维护模式；安装完成后按系统提示退出维护模式"
+  echo "   脚本不会自动执行 mm-cli、ostree unlock 或重启"
+}
+
+# V11：官方 Docker 仓库无 loong64
+guard_kylin_desktop_v11_arch() {
+  local major
+  [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]] || return 0
+  major="$(kylin_desktop_major)"
+  [[ "$major" == "11" ]] || return 0
+
+  case "$ARCH" in
+    x86_64|aarch64|arm64)
+      return 0
+      ;;
+    *)
+      echo "❌ 银河麒麟桌面 V11 当前架构为 ${ARCH}，Docker 官方 ubuntu/noble 仓库不提供该架构的 CE 包"
+      echo "   本次适配 x86_64 与 aarch64"
+      print_unsupported_ticket_hint
+      exit 1
+      ;;
+  esac
+}
+
+# OSTree 下 /usr 只读时需先进入维护模式；维护模式中 /usr 可写则继续安装
+guard_kylin_desktop_v11_ostree() {
+  local major ostree_detected=false
+  [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]] || return 0
+  major="$(kylin_desktop_major)"
+  [[ "$major" == "11" ]] || return 0
+
+  if [[ -e /usr/bin/ostree-pkgs-guard ]]; then
+    ostree_detected=true
+  fi
+  if command -v ostree >/dev/null 2>&1 && ostree admin status >/dev/null 2>&1; then
+    ostree_detected=true
+  fi
+
+  if sudo test -w /usr; then
+    if [[ "$ostree_detected" == "true" ]]; then
+      echo "ℹ️  检测到 OSTree 环境，当前 /usr 可写，按维护模式继续安装"
+    fi
+    return 0
+  fi
+
+  print_kylin_v11_maintenance_hint
+  exit 1
+}
+
+kylin_v11_should_fallback_to_jammy() {
+  [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]] || return 1
+  [[ "$(kylin_desktop_major)" == "11" ]] || return 1
+  [[ "$DEBIAN_CODENAME" == "noble" ]] || return 1
+  return 0
+}
+
+kylin_v11_usr_local_writable() {
+  sudo test -w /usr/local/bin 2>/dev/null || sudo test -w /usr/local
+}
+
 # ============================================================================
 # 免责声明 / Disclaimer
 # ============================================================================
@@ -65,6 +245,22 @@ accept_xuanyuan_pro_domain() {
   fi
   echo "请输入控制台显示的 *.xuanyuan.run 专属域名" >&2
   return 1
+}
+
+# 免费版 registry-mirrors：轩辕在前，DaoCloud 作为失败后的备用源
+xuanyuan_free_mirror_list() {
+  cat <<'EOF'
+[
+  "https://docker.xuanyuan.me",
+  "https://docker.m.daocloud.io"
+]
+EOF
+}
+
+print_xuanyuan_free_mirrors() {
+  echo "  - https://docker.xuanyuan.me"
+  echo "  - https://docker.m.daocloud.io"
+  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
 }
 
 # 恢复 /etc/docker/daemon.json 中与轩辕镜像相关的配置（需交互确认）
@@ -560,7 +756,7 @@ echo "=========================================="
 echo "官方网站: https://xuanyuan.cloud/"
 echo ""
 echo "请选择操作模式："
-echo "1) 一键安装配置（推荐）"
+echo "1) 一键安装 Docker（推荐）"
 echo "2) 修改轩辕镜像专属域名"
 echo "3) 恢复 Docker 镜像相关配置"
 echo ""
@@ -570,7 +766,7 @@ while true; do
     
     if [[ "$mode_choice" == "1" ]]; then
         echo ""
-        echo ">>> 模式：一键安装配置"
+        echo ">>> 模式：一键安装 Docker"
         
         # 检查是否已经安装了 Docker
         if command -v docker &> /dev/null; then
@@ -620,7 +816,7 @@ while true; do
                     echo ""
                     # 重新显示菜单选项
                     echo "请选择操作模式："
-                    echo "1) 一键安装配置（推荐）"
+                    echo "1) 一键安装 Docker（推荐）"
                     echo "2) 修改轩辕镜像专属域名"
                     echo "3) 恢复 Docker 镜像相关配置"
                     echo ""
@@ -715,12 +911,7 @@ while true; do
 EOF
 )
         else
-            mirror_list=$(cat <<EOF
-[
-  "https://docker.xuanyuan.me"
-]
-EOF
-)
+            mirror_list=$(xuanyuan_free_mirror_list)
         fi
         
         # 创建 Docker 配置目录
@@ -739,7 +930,7 @@ EOF
         if [[ "$choice" == "2" ]]; then
             echo "  - https://$custom_domain"
         else
-            echo "  - https://docker.xuanyuan.me"
+            print_xuanyuan_free_mirrors
         fi
         echo ""
         
@@ -797,9 +988,11 @@ if [[ "$DETECTED_OS" == "Darwin" ]]; then
   echo ""
   echo '  {'
   echo '    "registry-mirrors": ['
-  echo '      "https://docker.xuanyuan.me"'
+  echo '      "https://docker.xuanyuan.me",'
+  echo '      "https://docker.m.daocloud.io"'
   echo '    ]'
   echo '  }'
+  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
   echo ""
   echo "  （默认 HTTPS，一般无需配置 insecure-registries）"
   echo "  5. 点击 Apply & Restart（应用并重启）"
@@ -905,9 +1098,11 @@ if [[ "$DETECTED_OS" == MINGW* ]] || [[ "$DETECTED_OS" == MSYS* ]] || [[ "$DETEC
   echo ""
   echo '  {'
   echo '    "registry-mirrors": ['
-  echo '      "https://docker.xuanyuan.me"'
+  echo '      "https://docker.xuanyuan.me",'
+  echo '      "https://docker.m.daocloud.io"'
   echo '    ]'
   echo '  }'
+  echo "  （先使用轩辕免费版，失败后再尝试 DaoCloud）"
   echo ""
   echo "  （默认 HTTPS，一般无需配置 insecure-registries）"
   echo "  5. 点击 Apply & Restart（应用并重启）"
@@ -963,6 +1158,552 @@ case "$ARCH" in
     ;;
 esac
 echo "📦 Docker 将使用架构标识: $DOCKER_ARCH"
+
+# Docker CE 安装包镜像：内网探测、并行测速、索引新鲜度过滤、按速度排序
+DOCKER_CE_PUBLIC_MIRROR_ENTRIES=(
+  "阿里云|https://mirrors.aliyun.com/docker-ce"
+  "腾讯云|https://mirrors.cloud.tencent.com/docker-ce"
+  "华为云|https://mirrors.huaweicloud.com/docker-ce"
+  "中科大|https://mirrors.ustc.edu.cn/docker-ce"
+  "清华大学|https://mirrors.tuna.tsinghua.edu.cn/docker-ce"
+  "网易|https://mirrors.163.com/docker-ce"
+  "官方|https://download.docker.com"
+)
+DOCKER_CE_INTRANET_MIRROR_ENTRIES=(
+  "阿里云内网|http://mirrors.cloud.aliyuncs.com/docker-ce"
+  "腾讯云内网|https://mirrors.tencentyun.com/docker-ce"
+  "华为云内网|http://mirrors.myhuaweicloud.com/docker-ce"
+)
+DOCKER_CE_RANKED_MIRROR_ENTRIES=()
+DOCKER_CE_RANK_CACHE_KEY=""
+DOCKER_CE_SELECTED_MIRROR_NAME=""
+DOCKER_CE_SELECTED_MIRROR_ROOT=""
+DOCKER_CE_SKIP_MIRROR_NAMES=""
+DOCKER_MIRROR_NAME=""
+
+docker_ce_mark_mirror_tried() {
+  local name="$1"
+  [[ -n "$name" ]] || return 0
+  if [[ " ${DOCKER_CE_SKIP_MIRROR_NAMES} " != *" ${name} "* ]]; then
+    DOCKER_CE_SKIP_MIRROR_NAMES="${DOCKER_CE_SKIP_MIRROR_NAMES} ${name}"
+  fi
+}
+
+docker_ce_mirror_was_tried() {
+  local name="$1"
+  [[ " ${DOCKER_CE_SKIP_MIRROR_NAMES} " == *" ${name} "* ]]
+}
+
+docker_ce_have_curl() {
+  command -v curl >/dev/null 2>&1
+}
+
+docker_ce_format_speed() {
+  local speed="${1:-0}"
+  awk -v s="$speed" 'BEGIN {
+    if (s + 0 >= 1048576) printf "%.1f MB/s", s / 1048576
+    else if (s + 0 >= 1024) printf "%.1f KB/s", s / 1024
+    else printf "%.0f B/s", s + 0
+  }' 2>/dev/null || printf '%s B/s' "$speed"
+}
+
+docker_ce_date_to_epoch() {
+  local raw="$1"
+  local epoch=""
+  [[ -n "$raw" ]] || return 1
+  epoch=$(date -d "$raw" +%s 2>/dev/null || true)
+  if [[ "$epoch" =~ ^[0-9]+$ ]]; then
+    printf '%s' "$epoch"
+    return 0
+  fi
+  return 1
+}
+
+docker_ce_yum_basearch() {
+  case "$(uname -m 2>/dev/null || echo x86_64)" in
+    x86_64|amd64) printf 'x86_64' ;;
+    aarch64|arm64) printf 'aarch64' ;;
+    *) uname -m 2>/dev/null || printf 'x86_64' ;;
+  esac
+}
+
+docker_ce_apt_arch() {
+  if command -v dpkg >/dev/null 2>&1; then
+    dpkg --print-architecture 2>/dev/null || printf 'amd64'
+  else
+    case "${DOCKER_ARCH:-x86_64}" in
+      aarch64|arm64) printf 'arm64' ;;
+      armhf|armel) printf '%s' "$DOCKER_ARCH" ;;
+      *) printf 'amd64' ;;
+    esac
+  fi
+}
+
+docker_ce_probe_url_reachable() {
+  local url="$1"
+  local connect_timeout="${2:-2}"
+  local max_time="${3:-3}"
+  local http_code
+  docker_ce_have_curl || return 1
+  http_code=$(curl -sI -o /dev/null -w "%{http_code}" --connect-timeout "$connect_timeout" --max-time "$max_time" "$url" 2>/dev/null || true)
+  [[ "$http_code" =~ ^[0-9]+$ ]] || http_code="000"
+  if [[ "$http_code" == "200" || "$http_code" == "301" || "$http_code" == "302" || "$http_code" == "307" || "$http_code" == "308" ]]; then
+    return 0
+  fi
+  http_code=$(curl -sL -o /dev/null -w "%{http_code}" -r 0-0 --connect-timeout "$connect_timeout" --max-time "$max_time" "$url" 2>/dev/null || true)
+  [[ "$http_code" =~ ^[0-9]+$ ]] || http_code="000"
+  [[ "$http_code" == "200" || "$http_code" == "206" ]]
+}
+
+docker_ce_intranet_probe_urls() {
+  local mirror_root="$1"
+  printf '%s\n' \
+    "${mirror_root}/linux/debian/gpg" \
+    "${mirror_root}/linux/centos/gpg" \
+    "${mirror_root}/"
+}
+
+docker_ce_collect_candidate_mirrors() {
+  local entry name root probe_url reachable
+  DOCKER_CE_CANDIDATE_MIRROR_ENTRIES=()
+  for entry in "${DOCKER_CE_PUBLIC_MIRROR_ENTRIES[@]}"; do
+    DOCKER_CE_CANDIDATE_MIRROR_ENTRIES+=("$entry")
+  done
+
+  if ! docker_ce_have_curl; then
+    return 0
+  fi
+
+  echo "正在探测云厂商内网 Docker CE 源..."
+  local tmpdir idx
+  tmpdir=$(mktemp -d 2>/dev/null || echo "/tmp/docker-ce-intranet-$$")
+  mkdir -p "$tmpdir"
+  idx=0
+  for entry in "${DOCKER_CE_INTRANET_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    (
+      reachable=1
+      while IFS= read -r probe_url; do
+        if docker_ce_probe_url_reachable "$probe_url" 2 3; then
+          reachable=0
+          break
+        fi
+      done < <(docker_ce_intranet_probe_urls "$root")
+      printf '%s\n' "$reachable" > "$tmpdir/$idx"
+    ) &
+    idx=$((idx + 1))
+  done
+  wait || true
+
+  idx=0
+  for entry in "${DOCKER_CE_INTRANET_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    if [[ -f "$tmpdir/$idx" ]] && [[ "$(cat "$tmpdir/$idx" 2>/dev/null)" == "0" ]]; then
+      echo "✅ 检测到${name}可用，加入候选"
+      DOCKER_CE_CANDIDATE_MIRROR_ENTRIES+=("$entry")
+    else
+      echo "ℹ️  ${name}不可用，已跳过"
+    fi
+    idx=$((idx + 1))
+  done
+  rm -rf "$tmpdir" 2>/dev/null || true
+}
+
+docker_ce_fetch_text() {
+  local url="$1"
+  docker_ce_have_curl || return 1
+  curl -fsSL --connect-timeout 4 --max-time 8 "$url" 2>/dev/null
+}
+
+docker_ce_measure_download_speed() {
+  local url="$1"
+  local metrics http_code speed size
+  docker_ce_have_curl || { printf '0'; return 1; }
+  metrics=$(curl -sL -o /dev/null -w "%{http_code} %{speed_download} %{size_download}" --connect-timeout 3 --max-time 4 "$url" 2>/dev/null || true)
+  http_code=$(printf '%s' "$metrics" | awk '{print $1}')
+  speed=$(printf '%s' "$metrics" | awk '{print $2}')
+  size=$(printf '%s' "$metrics" | awk '{print $3}')
+  [[ "$http_code" =~ ^[0-9]+$ ]] || http_code="000"
+  [[ "$speed" =~ ^[0-9.]+$ ]] || speed="0"
+  [[ "$size" =~ ^[0-9.]+$ ]] || size="0"
+  if [[ "$http_code" == "200" || "$http_code" == "206" ]] && awk -v n="$size" 'BEGIN { exit !(n + 0 > 0) }'; then
+    printf '%.0f' "$speed"
+    return 0
+  fi
+  printf '0'
+  return 1
+}
+
+docker_ce_apt_index_epoch() {
+  local mirror_root="$1"
+  local docker_os="$2"
+  local suite="$3"
+  local text date_line epoch
+  text=$(docker_ce_fetch_text "${mirror_root}/linux/${docker_os}/dists/${suite}/InRelease") || return 1
+  date_line=$(printf '%s\n' "$text" | awk '/^Date:/{sub(/^Date:[[:space:]]*/, ""); print; exit}')
+  epoch=$(docker_ce_date_to_epoch "$date_line") || return 1
+  printf '%s' "$epoch"
+}
+
+docker_ce_yum_repomd_url() {
+  local mirror_root="$1"
+  local family="$2"
+  local version="$3"
+  local basearch="$4"
+  if [[ "$family" == "fedora" ]]; then
+    printf '%s' "${mirror_root}/linux/fedora/${version}/${basearch}/stable/repodata/repomd.xml"
+  else
+    printf '%s' "${mirror_root}/linux/centos/${version}/${basearch}/stable/repodata/repomd.xml"
+  fi
+}
+
+docker_ce_yum_index_epoch_and_speed_url() {
+  local mirror_root="$1"
+  local family="$2"
+  local version="$3"
+  local basearch="$4"
+  local repomd_url text revision href speed_url
+  repomd_url=$(docker_ce_yum_repomd_url "$mirror_root" "$family" "$version" "$basearch")
+  text=$(docker_ce_fetch_text "$repomd_url") || return 1
+  revision=$(printf '%s\n' "$text" | awk -F'[<>]' '/<revision>/{print $3; exit}')
+  href=$(printf '%s\n' "$text" | awk '
+    /<data type="primary">/ { in_primary=1 }
+    in_primary && /<location href="/ {
+      line=$0
+      sub(/^.*href="/, "", line)
+      sub(/".*$/, "", line)
+      print line
+      exit
+    }
+  ')
+  if [[ -n "$href" ]]; then
+    speed_url="${repomd_url%/repodata/repomd.xml}/${href}"
+  else
+    speed_url="$repomd_url"
+  fi
+  printf '%s|%s' "${revision:-0}" "$speed_url"
+}
+
+docker_ce_rank_mirrors() {
+  local mode="$1"
+  local cache_key="$2"
+  shift 2
+  local docker_os="" suite="" apt_arch="" family="" version="" basearch=""
+  local entry name root speed epoch speed_url meta idx tmpdir
+  local newest_epoch=0 stale_limit=$((14 * 24 * 3600))
+  local fresh_entries=() stale_entries=() failed_entries=()
+  local ranked_line
+
+  if [[ "$DOCKER_CE_RANK_CACHE_KEY" == "$cache_key" && ${#DOCKER_CE_RANKED_MIRROR_ENTRIES[@]} -gt 0 ]]; then
+    return 0
+  fi
+
+  case "$mode" in
+    apt)
+      docker_os="$1"
+      suite="$2"
+      apt_arch="${3:-$(docker_ce_apt_arch)}"
+      ;;
+    yum)
+      family="$1"
+      version="$2"
+      basearch="${3:-$(docker_ce_yum_basearch)}"
+      ;;
+  esac
+
+  docker_ce_collect_candidate_mirrors
+  DOCKER_CE_RANKED_MIRROR_ENTRIES=()
+
+  if ! docker_ce_have_curl; then
+    echo "⚠️  未检测到 curl，跳过测速，按默认顺序尝试 Docker CE 源"
+    DOCKER_CE_RANKED_MIRROR_ENTRIES=("${DOCKER_CE_CANDIDATE_MIRROR_ENTRIES[@]}")
+    DOCKER_CE_RANK_CACHE_KEY="$cache_key"
+    return 0
+  fi
+
+  echo "正在测试 Docker CE 软件源速度..."
+  tmpdir=$(mktemp -d 2>/dev/null || echo "/tmp/docker-ce-speed-$$")
+  mkdir -p "$tmpdir"
+  idx=0
+  for entry in "${DOCKER_CE_CANDIDATE_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    (
+      speed=0
+      epoch=0
+      speed_url=""
+      case "$mode" in
+        apt)
+          epoch=$(docker_ce_apt_index_epoch "$root" "$docker_os" "$suite" || echo 0)
+          speed_url="${root}/linux/${docker_os}/dists/${suite}/stable/binary-${apt_arch}/Packages.gz"
+          ;;
+        yum)
+          meta=$(docker_ce_yum_index_epoch_and_speed_url "$root" "$family" "$version" "$basearch" || true)
+          epoch="${meta%%|*}"
+          speed_url="${meta#*|}"
+          [[ "$epoch" =~ ^[0-9]+$ ]] || epoch=0
+          ;;
+        *)
+          speed_url="${root}/linux/debian/gpg"
+          ;;
+      esac
+      if [[ -n "$speed_url" ]]; then
+        speed=$(docker_ce_measure_download_speed "$speed_url" || echo 0)
+      fi
+      printf '%s|%s|%s\n' "$speed" "$epoch" "$entry" > "$tmpdir/$idx"
+    ) &
+    idx=$((idx + 1))
+  done
+  wait || true
+
+  idx=0
+  for entry in "${DOCKER_CE_CANDIDATE_MIRROR_ENTRIES[@]}"; do
+    ranked_line=$(cat "$tmpdir/$idx" 2>/dev/null || echo "0|0|$entry")
+    speed="${ranked_line%%|*}"
+    rest="${ranked_line#*|}"
+    epoch="${rest%%|*}"
+    [[ "$speed" =~ ^[0-9]+$ ]] || speed=0
+    [[ "$epoch" =~ ^[0-9]+$ ]] || epoch=0
+    if [[ "$epoch" -gt "$newest_epoch" ]]; then
+      newest_epoch=$epoch
+    fi
+    printf '%s\n' "$ranked_line" > "$tmpdir/parsed.$idx"
+    idx=$((idx + 1))
+  done
+
+  idx=0
+  for entry in "${DOCKER_CE_CANDIDATE_MIRROR_ENTRIES[@]}"; do
+    ranked_line=$(cat "$tmpdir/parsed.$idx" 2>/dev/null || echo "0|0|$entry")
+    speed="${ranked_line%%|*}"
+    rest="${ranked_line#*|}"
+    epoch="${rest%%|*}"
+    name="${entry%%|*}"
+    if [[ "$speed" -le 0 ]]; then
+      echo "  ${name}  不可用"
+      failed_entries+=("$entry")
+    elif [[ "$newest_epoch" -gt 0 && "$epoch" -gt 0 && $((newest_epoch - epoch)) -gt "$stale_limit" ]]; then
+      echo "  ${name}  $(docker_ce_format_speed "$speed")  索引过期，已降级"
+      stale_entries+=("${speed}|${entry}")
+    else
+      echo "  ${name}  $(docker_ce_format_speed "$speed")"
+      fresh_entries+=("${speed}|${entry}")
+    fi
+    idx=$((idx + 1))
+  done
+  rm -rf "$tmpdir" 2>/dev/null || true
+
+  local sorted
+  if [[ ${#fresh_entries[@]} -gt 0 ]]; then
+    while IFS= read -r sorted; do
+      [[ -n "$sorted" ]] || continue
+      DOCKER_CE_RANKED_MIRROR_ENTRIES+=("${sorted#*|}")
+    done < <(printf '%s\n' "${fresh_entries[@]}" | sort -t'|' -k1,1nr)
+  fi
+  if [[ ${#stale_entries[@]} -gt 0 ]]; then
+    while IFS= read -r sorted; do
+      [[ -n "$sorted" ]] || continue
+      DOCKER_CE_RANKED_MIRROR_ENTRIES+=("${sorted#*|}")
+    done < <(printf '%s\n' "${stale_entries[@]}" | sort -t'|' -k1,1nr)
+  fi
+  if [[ ${#failed_entries[@]} -gt 0 ]]; then
+    DOCKER_CE_RANKED_MIRROR_ENTRIES+=("${failed_entries[@]}")
+  fi
+
+  if [[ ${#DOCKER_CE_RANKED_MIRROR_ENTRIES[@]} -eq 0 ]]; then
+    echo "⚠️  全部源测速失败，回退到默认顺序"
+    DOCKER_CE_RANKED_MIRROR_ENTRIES=("${DOCKER_CE_CANDIDATE_MIRROR_ENTRIES[@]}")
+  else
+    echo "选用顺序：$(printf '%s ' "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]%%|*}")"
+  fi
+
+  DOCKER_CE_RANK_CACHE_KEY="$cache_key"
+}
+
+rank_docker_ce_apt_mirrors() {
+  local docker_os="${1:-debian}"
+  local suite="${2:-bookworm}"
+  local apt_arch="${3:-$(docker_ce_apt_arch)}"
+  docker_ce_rank_mirrors apt "apt|${docker_os}|${suite}|${apt_arch}" "$docker_os" "$suite" "$apt_arch"
+}
+
+rank_docker_ce_yum_mirrors() {
+  local family="${1:-centos}"
+  local version="${2:-9}"
+  local basearch="${3:-$(docker_ce_yum_basearch)}"
+  if [[ "$family" == "fedora" && ( -z "$version" || "$version" == "fedora" ) ]]; then
+    version="${VERSION_ID%%.*}"
+  fi
+  docker_ce_rank_mirrors yum "yum|${family}|${version}|${basearch}" "$family" "$version" "$basearch"
+}
+
+ensure_docker_ce_mirrors_ranked() {
+  if [[ ${#DOCKER_CE_RANKED_MIRROR_ENTRIES[@]} -gt 0 ]]; then
+    return 0
+  fi
+  docker_ce_rank_mirrors generic "generic"
+}
+
+write_docker_ce_yum_repo() {
+  local mirror_root="$1"
+  local family="$2"
+  local version="$3"
+  local repo_path gpg_path
+  if [[ "$family" == "fedora" ]]; then
+    repo_path="${mirror_root}/linux/fedora/\$releasever/\$basearch/stable"
+    gpg_path="${mirror_root}/linux/fedora/gpg"
+  else
+    repo_path="${mirror_root}/linux/centos/${version}/\$basearch/stable"
+    gpg_path="${mirror_root}/linux/centos/gpg"
+  fi
+  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
+[docker-ce-stable]
+name=Docker CE Stable - \$basearch
+baseurl=${repo_path}
+enabled=1
+gpgcheck=1
+gpgkey=${gpg_path}
+EOF
+}
+
+configure_docker_yum_repo_by_speed() {
+  local pkg_manager="$1"
+  local family="$2"
+  local version="$3"
+  local entry name root
+  DOCKER_REPO_ADDED=false
+  DOCKER_MIRROR_NAME=""
+  DOCKER_CE_SKIP_MIRROR_NAMES=""
+  rank_docker_ce_yum_mirrors "$family" "$version"
+  for entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    echo "尝试配置${name} Docker 源..."
+    write_docker_ce_yum_repo "$root" "$family" "$version"
+    sudo "$pkg_manager" clean all >/dev/null 2>&1 || true
+    if sudo "$pkg_manager" makecache; then
+      DOCKER_REPO_ADDED=true
+      DOCKER_MIRROR_NAME="$name"
+      DOCKER_CE_SELECTED_MIRROR_NAME="$name"
+      DOCKER_CE_SELECTED_MIRROR_ROOT="$root"
+      docker_ce_mark_mirror_tried "$name"
+      echo "✅ ${name} Docker 源配置成功"
+      return 0
+    fi
+    docker_ce_mark_mirror_tried "$name"
+    echo "❌ ${name} Docker 源配置失败，尝试下一个源..."
+  done
+  return 1
+}
+
+switch_docker_yum_repo_to_next_mirror() {
+  local pkg_manager="${1:-${PKG_MANAGER:-yum}}"
+  local family="${2:-centos}"
+  local version="${3:-${CENTOS_VERSION:-9}}"
+  local entry name root
+  ensure_docker_ce_mirrors_ranked
+  for entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    if docker_ce_mirror_was_tried "$name"; then
+      continue
+    fi
+    echo "尝试切换到${name} Docker 源..."
+    write_docker_ce_yum_repo "$root" "$family" "$version"
+    sudo "$pkg_manager" clean all >/dev/null 2>&1 || true
+    sudo rm -rf /var/cache/dnf/* /var/cache/yum/* 2>/dev/null || true
+    if sudo "$pkg_manager" makecache; then
+      DOCKER_MIRROR_NAME="$name"
+      DOCKER_CE_SELECTED_MIRROR_NAME="$name"
+      DOCKER_CE_SELECTED_MIRROR_ROOT="$root"
+      docker_ce_mark_mirror_tried "$name"
+      echo "✅ Docker 源切换成功（${name}）"
+      return 0
+    fi
+    docker_ce_mark_mirror_tried "$name"
+    echo "❌ ${name} Docker 源切换失败"
+  done
+  return 1
+}
+
+download_docker_static_binary_from_mirrors() {
+  local entry name root url
+  ensure_docker_ce_mirrors_ranked
+  for entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    url="${root}/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz"
+    echo "尝试从${name}下载 Docker 二进制包..."
+    if docker_ce_have_curl; then
+      if curl -fsSL "$url" -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+        echo "✅ 从${name}下载成功"
+        return 0
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      if wget -O /tmp/docker.tgz "$url" --timeout=60; then
+        echo "✅ 从${name}下载成功"
+        return 0
+      fi
+    fi
+    echo "❌ ${name}下载失败，尝试下一个源..."
+    rm -f /tmp/docker.tgz 2>/dev/null || true
+  done
+  echo "❌ 所有下载源都失败"
+  return 1
+}
+
+configure_legacy_debian_docker_apt_source() {
+  local docker_os="${1:-debian}"
+  local suite="$2"
+  local entry name root gpg_ok=false
+  rank_docker_ce_apt_mirrors "$docker_os" "$suite"
+  echo "正在添加 Docker 官方 GPG 密钥..."
+  for entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
+    name="${entry%%|*}"
+    root="${entry#*|}"
+    if command -v curl >/dev/null 2>&1; then
+      if sudo curl -fsSL "${root}/linux/${docker_os}/gpg" | sudo apt-key add -; then
+        echo "✅ 从${name}下载 Docker GPG 密钥成功"
+        gpg_ok=true
+        DOCKER_MIRROR_NAME="$name"
+        DOCKER_CE_SELECTED_MIRROR_ROOT="$root"
+        break
+      fi
+    elif command -v wget >/dev/null 2>&1; then
+      if sudo wget -qO- "${root}/linux/${docker_os}/gpg" | sudo apt-key add -; then
+        echo "✅ 从${name}下载 Docker GPG 密钥成功"
+        gpg_ok=true
+        DOCKER_MIRROR_NAME="$name"
+        DOCKER_CE_SELECTED_MIRROR_ROOT="$root"
+        break
+      fi
+    fi
+    echo "❌ ${name} Docker GPG 密钥下载失败，尝试下一个源..."
+  done
+  if [[ "$gpg_ok" != "true" ]]; then
+    echo "❌ 所有镜像都无法下载 Docker GPG 密钥"
+  fi
+
+  echo "正在添加 Docker 仓库..."
+  if [[ -z "$DOCKER_CE_SELECTED_MIRROR_ROOT" ]]; then
+    DOCKER_CE_SELECTED_MIRROR_ROOT="https://mirrors.aliyun.com/docker-ce"
+    DOCKER_MIRROR_NAME="阿里云"
+  fi
+  echo "deb [arch=$(dpkg --print-architecture)] ${DOCKER_CE_SELECTED_MIRROR_ROOT}/linux/${docker_os} ${suite} stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+}
+
+
+# 银河麒麟桌面版 / 服务器版分流；桌面 V10/V11 映射 Ubuntu suite，其余桌面版本在此退出
+KYLIN_EDITION=""
+KYLIN_DOCKER_SUITE=""
+KYLIN_SUITE_REASON=""
+if [[ "$OS" == "kylin" ]]; then
+  detect_kylin_edition
+  if [[ "$KYLIN_EDITION" == "desktop" ]]; then
+    resolve_kylin_desktop_docker_suite
+    guard_kylin_desktop_v11_arch
+  fi
+fi
 
 # 针对 Debian 10 和 Ubuntu 16.04 显示特殊提示
 if [[ "$OS" == "debian" && "$VERSION_ID" == "10" ]]; then
@@ -1031,6 +1772,35 @@ elif [[ "$OS" == "centos" && "$VERSION_ID" == "8" ]]; then
   echo "⚠️  当前将使用归档源继续安装，但强烈建议尽快升级系统"
   echo "⚠️  ═══════════════════════════════════════════════════════════════════════════════"
   echo ""
+elif [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]]; then
+  echo ""
+  if [[ "$VERSION_ID" =~ ^[Vv] ]]; then
+    KYLIN_VERSION_DISPLAY="$VERSION_ID"
+  else
+    KYLIN_VERSION_DISPLAY="V$VERSION_ID"
+  fi
+  echo "✅ 检测到银河麒麟桌面操作系统 (Kylin Desktop) $KYLIN_VERSION_DISPLAY"
+  echo "📋 系统信息："
+  if [[ "$KYLIN_SUITE_REASON" == "v11" ]]; then
+    echo "   - 银河麒麟桌面 V11 基于 openKylin，使用 apt/dpkg 包管理器"
+  else
+    echo "   - 银河麒麟桌面版基于 Debian/Ubuntu，使用 apt/dpkg 包管理器"
+  fi
+  echo "   - Docker CE 使用官方 linux/ubuntu 源（suite: ${KYLIN_DOCKER_SUITE}）"
+  echo "   - 不使用麒麟自身代号 kylin、juniper 或 openkylin"
+  echo "   - 支持国内镜像"
+  if [[ "$KYLIN_SUITE_REASON" == "v11" ]]; then
+    echo "ℹ️  银河麒麟桌面 V11 → ubuntu/${KYLIN_DOCKER_SUITE}"
+    echo "   若 noble 源安装失败，将回退到 ubuntu/jammy"
+  elif [[ "$KYLIN_SUITE_REASON" == "default" ]]; then
+    echo "ℹ️  未能确认是否为 V10 SP1，默认按当前主流桌面 V10 SP1 使用 ubuntu/${KYLIN_DOCKER_SUITE}"
+  elif [[ "$KYLIN_DOCKER_SUITE" == "xenial" ]]; then
+    echo "ℹ️  检测到银河麒麟桌面 V10 原版，按 Ubuntu 16.04 兼容路径使用 ubuntu/xenial"
+    echo "   Docker 不再发布新的 xenial 包，将安装镜像上残留的最后一版"
+  else
+    echo "ℹ️  银河麒麟桌面 ${KYLIN_VERSION_DISPLAY} → ubuntu/${KYLIN_DOCKER_SUITE}"
+  fi
+  echo ""
 elif [[ "$OS" == "kylin" || "$OS" == "uos" || "$OS" == "uniontechos" ]]; then
   echo ""
   if [[ "$OS" == "kylin" ]]; then
@@ -1040,9 +1810,9 @@ elif [[ "$OS" == "kylin" || "$OS" == "uos" || "$OS" == "uniontechos" ]]; then
     else
       KYLIN_VERSION_DISPLAY="V$VERSION_ID"
     fi
-    echo "✅ 检测到银河麒麟操作系统 (Kylin Linux) $KYLIN_VERSION_DISPLAY"
+    echo "✅ 检测到银河麒麟服务器操作系统 (Kylin Linux Advanced Server) $KYLIN_VERSION_DISPLAY"
     echo "📋 系统信息："
-    echo "   - Kylin Linux 基于 RHEL，与 CentOS/RHEL 兼容"
+    echo "   - Kylin Linux 服务器版基于 RHEL，与 CentOS/RHEL 兼容"
     echo "   - 使用 yum/dnf 包管理器"
     echo "   - 支持国内镜像"
   else
@@ -1076,24 +1846,28 @@ elif [[ "$OS" == "linuxmint" ]]; then
   MINT_VERSION_CODENAME=$(awk -F= '/^VERSION_CODENAME=/{print $2}' /etc/os-release | tr -d '"' 2>/dev/null || echo "")
   MINT_MAJOR="${VERSION_ID%%.*}"
   case "$MINT_MAJOR" in
+    27) MINT_EXPECTED_SUITE="resolute" ;;
     22) MINT_EXPECTED_SUITE="noble" ;;
     21) MINT_EXPECTED_SUITE="jammy" ;;
     20) MINT_EXPECTED_SUITE="focal" ;;
     19) MINT_EXPECTED_SUITE="bionic" ;;
     *)
       echo "❌ 暂不支持 Linux Mint ${VERSION_ID:-未知版本}"
-      echo "   本次适配 Linux Mint 19.x（bionic）、20.x（focal）、21.x（jammy）、22.x（noble）"
+      echo "   本次适配 Linux Mint 19.x（bionic）、20.x（focal）、21.x（jammy）、22.x（noble）、27（resolute）"
       echo "   LMDE 等无法映射到上述 Ubuntu suite 的版本不在本次范围内"
+      print_unsupported_ticket_hint
       exit 1
       ;;
   esac
   if [[ -n "$MINT_UBUNTU_CODENAME" && "$MINT_UBUNTU_CODENAME" != "$MINT_EXPECTED_SUITE" ]]; then
     echo "❌ Linux Mint $VERSION_ID 的 UBUNTU_CODENAME 为 ${MINT_UBUNTU_CODENAME}，不是 ${MINT_EXPECTED_SUITE}"
     echo "   为避免写入错误的 Docker 源，已停止安装"
+    print_unsupported_ticket_hint
     exit 1
   fi
   if [[ "$ARCH" != "x86_64" ]]; then
     echo "❌ Linux Mint ${MINT_MAJOR}.x 本次仅适配 x86_64，当前架构为 ${ARCH}"
+    print_unsupported_ticket_hint
     exit 1
   fi
   if [[ -n "$MINT_UBUNTU_CODENAME" ]]; then
@@ -1105,7 +1879,7 @@ elif [[ "$OS" == "linuxmint" ]]; then
   echo "📋 系统信息："
   echo "   - Linux Mint ${MINT_MAJOR}.x 使用 apt 包管理器"
   echo "   - Docker CE 使用官方 linux/ubuntu 源（suite: ${MINT_DOCKER_SUITE}）"
-  echo "   - 不使用 Mint 代号（如 zena、vanessa、vera、victoria、virginia、ulyana、tara）或 linuxmint 仓库路径"
+  echo "   - 不使用 Mint 代号（如 adrien、zena、vanessa、vera、victoria、virginia、ulyana、tara）或 linuxmint 仓库路径"
   echo "   - 支持国内镜像"
   if [[ "$MINT_MAJOR" == "19" || "$MINT_MAJOR" == "20" ]]; then
     echo "ℹ️  Linux Mint ${MINT_MAJOR}.x 已结束支持，Docker 不再发布新的 ${MINT_DOCKER_SUITE} 包"
@@ -1194,12 +1968,7 @@ if command -v docker &> /dev/null; then
 EOF
 )
         else
-          mirror_list=$(cat <<EOF
-[
-  "https://docker.xuanyuan.me"
-]
-EOF
-)
+          mirror_list=$(xuanyuan_free_mirror_list)
         fi
         
         sudo mkdir -p /etc/docker
@@ -1223,7 +1992,7 @@ EOF
         if [[ "$choice" == "2" ]]; then
             echo "  - https://$custom_domain"
         else
-            echo "  - https://docker.xuanyuan.me"
+            print_xuanyuan_free_mirrors
         fi
         echo ""
         
@@ -1266,12 +2035,7 @@ EOF
 EOF
 )
         else
-          mirror_list=$(cat <<EOF
-[
-  "https://docker.xuanyuan.me"
-]
-EOF
-)
+          mirror_list=$(xuanyuan_free_mirror_list)
         fi
         
         sudo mkdir -p /etc/docker
@@ -1288,6 +2052,14 @@ EOF
         echo "🎉Docker 镜像已配置完成"
         echo "轩辕镜像 · 专业版 - 开发者首选的专业 Docker 镜像高效稳定拉取服务"
         echo "官方网站: https://xuanyuan.cloud/"
+        echo ""
+        echo "当前配置的镜像源："
+        if [[ "$choice" == "2" ]]; then
+            echo "  - https://$custom_domain"
+        else
+            print_xuanyuan_free_mirrors
+        fi
+        echo ""
         exit 0
     fi
 else
@@ -1341,219 +2113,20 @@ if [[ "$OS_LOWER" == "openeuler" || "$OS_LOWER" == "hce" ]]; then
   
   sudo $PKG_MANAGER install -y ${PKG_MANAGER}-utils
   
-  # 定义切换 Docker 镜像源的函数
+  # 按测速顺序切换 Docker 镜像源
   switch_docker_mirror() {
-    local mirror_index=$1
-    local centos_version=${CENTOS_VERSION:-9}
-    local repo_added=false
-    
-    case $mirror_index in
-      1)
-        echo "尝试配置阿里云 Docker 源..."
-        sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${centos_version}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-        ;;
-      2)
-        echo "尝试配置腾讯云 Docker 源..."
-        sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${centos_version}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-        ;;
-      3)
-        echo "尝试配置中科大 Docker 源..."
-        sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${centos_version}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-        ;;
-      4)
-        echo "尝试配置清华大学 Docker 源..."
-        sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${centos_version}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-        ;;
-      5)
-        echo "尝试配置官方 Docker 源..."
-        sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${centos_version}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-        ;;
-      *)
-        return 1
-        ;;
-    esac
-    
-    # 清理缓存并更新
-    sudo $PKG_MANAGER clean all 2>/dev/null || true
-    sudo rm -rf /var/cache/dnf/* 2>/dev/null || true
-    sudo rm -rf /var/cache/yum/* 2>/dev/null || true
-    
-    if sudo $PKG_MANAGER makecache; then
-      repo_added=true
-      echo "✅ Docker 源切换成功"
-      return 0
-    else
-      echo "❌ Docker 源切换失败"
-      return 1
-    fi
+    switch_docker_yum_repo_to_next_mirror "$PKG_MANAGER" "centos" "${CENTOS_VERSION:-9}"
   }
+
   
-  # 尝试多个国内镜像源（优先华为云，因为 openEuler 是华为开发）
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  CURRENT_MIRROR_INDEX=0  # 0=华为云, 1=阿里云, 2=腾讯云, 3=中科大, 4=清华, 5=官方
-  
-  # 创建Docker仓库配置文件，使用 openEuler 兼容的 CentOS 版本
   echo "正在创建 Docker 仓库配置 (使用 CentOS ${CENTOS_VERSION} 兼容源)..."
-  
-  # 源1: 华为云镜像（openEuler 是华为开发，优先使用华为云）
-  echo "尝试配置华为云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo $PKG_MANAGER makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 华为云 Docker 源配置成功"
-  else
-    echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 阿里云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置阿里云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 阿里云 Docker 源配置成功"
-    else
-      echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "$PKG_MANAGER" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -1611,43 +2184,8 @@ EOF
   install_docker_static_binary_openeuler() {
     echo "正在下载 Docker 二进制包..."
     DOCKER_BINARY_DOWNLOADED=false
-
-    echo "尝试从华为云镜像下载 Docker 二进制包..."
-    if curl -fsSL "https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz" -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+    if download_docker_static_binary_from_mirrors; then
       DOCKER_BINARY_DOWNLOADED=true
-      echo "✅ 从华为云镜像下载成功"
-    else
-      echo "❌ 华为云镜像下载失败，尝试下一个源..."
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从阿里云镜像下载..."
-      if curl -fsSL "https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz" -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从腾讯云镜像下载..."
-      if curl -fsSL "https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz" -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从腾讯云镜像下载成功"
-      else
-        echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-      fi
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从官方源下载..."
-      if curl -fsSL "https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz" -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从官方源下载成功"
-      else
-        echo "❌ 官方源下载失败"
-      fi
     fi
 
     if [[ "$DOCKER_BINARY_DOWNLOADED" != "true" ]]; then
@@ -1765,9 +2303,8 @@ EOF
         echo "❌ containerd.io 安装失败"
         if echo "$CONTAINERD_OUTPUT" | grep -qiE "(checksum doesn't match|校验和不匹配|Cannot download|all mirrors were already tried)"; then
           echo "⚠️  检测到下载失败或校验和不匹配，尝试切换 Docker 镜像源..."
-          for mirror_idx in 1 2 3 4 5; do
-            if switch_docker_mirror $mirror_idx; then
-              CURRENT_MIRROR_INDEX=$mirror_idx
+          for _retry in 1 2 3 4 5 6 7 8 9 10; do
+            if switch_docker_mirror; then
               echo "  - 重新尝试安装 containerd.io..."
               if sudo $PKG_MANAGER install -y --allowerasing containerd.io 2>&1; then
                 echo "✅ containerd.io 安装成功（切换镜像源后）"
@@ -1776,6 +2313,9 @@ EOF
               else
                 echo "  ❌ 切换镜像源后仍然失败，尝试下一个镜像源..."
               fi
+            else
+              echo "  ❌ 没有更多可用的 Docker 镜像源"
+              break
             fi
           done
           if [[ "$CONTAINERD_INSTALLED" == "false" ]]; then
@@ -1984,139 +2524,14 @@ elif [[ "$OS" == "opencloudos" ]]; then
   # OpenCloudOS 9 使用 dnf 而不是 yum
   sudo dnf install -y dnf-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 OpenCloudOS 9 兼容的版本
   echo "正在创建 Docker 仓库配置..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo dnf makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "dnf" "centos" "9"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -2223,47 +2638,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -2496,135 +2872,14 @@ elif [[ "$OS" == "tencentos" ]]; then
     echo "检测到已安装 container-selinux: $(rpm -q --qf '%{VERSION}-%{RELEASE}' container-selinux 2>/dev/null)"
   fi
 
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-
   echo "正在创建 Docker 仓库配置 (使用 CentOS ${CENTOS_VERSION} 兼容源)..."
-
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-
-  if sudo $PKG_MANAGER makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "$PKG_MANAGER" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
 
@@ -2663,43 +2918,8 @@ EOF
       echo "正在下载 Docker 二进制包..."
 
       DOCKER_BINARY_DOWNLOADED=false
-
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
 
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -2902,43 +3122,8 @@ elif [[ "$OS" == "opensuse-leap" || "$OS" == "opensuse-tumbleweed" ]]; then
     echo "正在下载 Docker 二进制包..."
 
     DOCKER_BINARY_DOWNLOADED=false
-
-    echo "尝试从阿里云镜像下载 Docker 二进制包..."
-    if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+    if download_docker_static_binary_from_mirrors; then
       DOCKER_BINARY_DOWNLOADED=true
-      echo "✅ 从阿里云镜像下载成功"
-    else
-      echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从腾讯云镜像下载..."
-      if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从腾讯云镜像下载成功"
-      else
-        echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-      fi
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从华为云镜像下载..."
-      if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从华为云镜像下载成功"
-      else
-        echo "❌ 华为云镜像下载失败，尝试下一个源..."
-      fi
-    fi
-
-    if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-      echo "尝试从官方源下载..."
-      if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-        DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从官方源下载成功"
-      else
-        echo "❌ 官方源下载失败"
-      fi
     fi
 
     if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -3103,136 +3288,14 @@ elif [[ "$OS" == "anolis" ]]; then
   
   sudo $PKG_MANAGER install -y ${PKG_MANAGER}-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 Anolis 兼容的 CentOS 版本
   echo "正在创建 Docker 仓库配置 (使用 CentOS ${CENTOS_VERSION} 兼容源)..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo $PKG_MANAGER makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "$PKG_MANAGER" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -3276,47 +3339,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -3512,136 +3536,14 @@ elif [[ "$OS" == "alinux" ]]; then
   
   sudo $PKG_MANAGER install -y ${PKG_MANAGER}-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 Alinux 兼容的 CentOS 版本
   echo "正在创建 Docker 仓库配置 (使用 CentOS ${CENTOS_VERSION} 兼容源)..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo $PKG_MANAGER makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "$PKG_MANAGER" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -3685,47 +3587,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -3918,136 +3781,14 @@ elif [[ "$OS" == "fedora" ]]; then
   # Fedora 使用 dnf 包管理器
   sudo dnf install -y dnf-plugins-core
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 Fedora 专用仓库
   echo "正在创建 Docker 仓库配置..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/fedora/gpg
-EOF
-  
-  if sudo dnf makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/fedora/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/fedora/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/fedora/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/fedora/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/fedora/\$releasever/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/fedora/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "dnf" "fedora" "${VERSION_ID%%.*}"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -4097,47 +3838,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -4309,136 +4011,14 @@ elif [[ "$OS" == "rocky" ]]; then
   # Rocky Linux 9 使用 dnf 而不是 yum
   sudo dnf install -y dnf-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 Rocky Linux 9 兼容的版本
   echo "正在创建 Docker 仓库配置..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo dnf makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "dnf" "centos" "9"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -4545,47 +4125,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -4762,8 +4303,9 @@ EOF
     echo "建议访问: https://docs.docker.com/compose/install/ 查看手动安装方法"
   fi
 
-elif [[ "$OS" == "kylin" || "$OS" == "uos" || "$OS" == "uniontechos" ]]; then
-  # Kylin Linux（银河麒麟）/ 统信 UOS：RHEL 兼容系，Docker CE 使用 linux/centos/${CENTOS_VERSION} 源
+elif [[ ( "$OS" == "kylin" && "$KYLIN_EDITION" != "desktop" ) || "$OS" == "uos" || "$OS" == "uniontechos" ]]; then
+  # Kylin Linux 服务器版（银河麒麟）/ 统信 UOS：RHEL 兼容系，Docker CE 使用 linux/centos/${CENTOS_VERSION} 源
+  # 银河麒麟桌面版走下方 apt 路径，不进入本分支
   KYLIN_MAJOR_VERSION=""
   UOS_PRESET_CENTOS=""
   if [[ "$OS" == "kylin" ]]; then
@@ -4828,136 +4370,14 @@ elif [[ "$OS" == "kylin" || "$OS" == "uos" || "$OS" == "uniontechos" ]]; then
   
   sudo $PKG_MANAGER install -y ${PKG_MANAGER}-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用兼容的 CentOS 版本
   echo "正在创建 Docker 仓库配置 (使用 CentOS ${CENTOS_VERSION} 兼容源)..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo $PKG_MANAGER makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo $PKG_MANAGER makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "$PKG_MANAGER" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [2.5/8] 检查 container-selinux 依赖..."
   # 检查 container-selinux 是否存在及版本
@@ -5331,47 +4751,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -5594,136 +4975,14 @@ elif [[ "$OS" == "almalinux" ]]; then
   # AlmaLinux 使用 dnf 而不是 yum
   sudo dnf install -y dnf-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，使用 AlmaLinux 兼容的 CentOS 9 版本
   echo "正在创建 Docker 仓库配置 (使用 CentOS 9 兼容源)..."
-  
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo dnf makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/9/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo dnf makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "dnf" "centos" "9"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -5830,47 +5089,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -6046,8 +5266,10 @@ EOF
     echo "建议访问: https://docs.docker.com/compose/install/ 查看手动安装方法"
   fi
 
-elif [[ "$OS" == "ubuntu" || "$OS" == "debian" || "$OS" == "kali" || "$OS" == "deepin" || "$OS" == "linuxmint" ]]; then
-  # 检查 Debian/Ubuntu/Kali/Deepin/Linux Mint 版本，为老版本提供兼容性支持
+elif [[ "$OS" == "ubuntu" || "$OS" == "debian" || "$OS" == "kali" || "$OS" == "deepin" || "$OS" == "linuxmint" || ( "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ) ]]; then
+  # 银河麒麟桌面 V11 在真正安装前确认 /usr 可写；普通模式需先进入维护模式
+  guard_kylin_desktop_v11_ostree
+  # 检查 Debian/Ubuntu/Kali/Deepin/Linux Mint/银河麒麟桌面 版本，为老版本提供兼容性支持
   if [[ ("$OS" == "debian" && ("$VERSION_ID" == "9" || "$VERSION_ID" == "10")) || ("$OS" == "ubuntu" && "$VERSION_ID" == "16.04") ]]; then
     if [[ "$OS" == "debian" && "$VERSION_ID" == "9" ]]; then
       echo "⚠️  检测到 Debian 9 (Stretch)，使用兼容的安装方法..."
@@ -6314,47 +5536,8 @@ EOF
       
       # 尝试从多个源下载 Docker 二进制包
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -6530,12 +5713,7 @@ EOF
 EOF
 )
         else
-          mirror_list=$(cat <<EOF
-[
-  "https://docker.xuanyuan.me"
-]
-EOF
-)
+          mirror_list=$(xuanyuan_free_mirror_list)
         fi
 
         mkdir -p /etc/docker
@@ -6559,7 +5737,7 @@ EOF
         if [[ "$choice" == "2" ]]; then
             echo "  - https://$custom_domain"
         else
-            echo "  - https://docker.xuanyuan.me"
+            print_xuanyuan_free_mirrors
         fi
         echo ""
         
@@ -6635,46 +5813,21 @@ EOF
       sudo apt-get install -y --allow-unauthenticated gnupg || true
     fi
     
-    # 添加 Docker 官方 GPG 密钥
-    echo "正在添加 Docker 官方 GPG 密钥..."
-    if command -v curl &> /dev/null; then
-      # 尝试从国内镜像下载 GPG 密钥
-      if sudo curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从阿里云镜像下载 Docker GPG 密钥成功"
-      elif sudo curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从腾讯云镜像下载 Docker GPG 密钥成功"
-      elif sudo curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从华为云镜像下载 Docker GPG 密钥成功"
-      else
-        echo "❌ 所有国内镜像都无法下载 Docker GPG 密钥"
-      fi
-    elif command -v wget &> /dev/null; then
-      # 尝试从国内镜像下载 GPG 密钥
-      if sudo wget -qO- https://mirrors.aliyun.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从阿里云镜像下载 Docker GPG 密钥成功"
-      elif sudo wget -qO- https://mirrors.cloud.tencent.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从腾讯云镜像下载 Docker GPG 密钥成功"
-      elif sudo wget -qO- https://mirrors.huaweicloud.com/docker-ce/linux/debian/gpg | sudo apt-key add -; then
-        echo "✅ 从华为云镜像下载 Docker GPG 密钥成功"
-      else
-        echo "❌ 所有国内镜像都无法下载 Docker GPG 密钥"
-      fi
-    else
-      echo "❌ 无法下载 Docker GPG 密钥，curl 和 wget 都不可用"
-    fi
-    
-    # 添加 Docker 仓库（使用国内镜像源）
-    echo "正在添加 Docker 仓库..."
     if [[ "$OS" == "debian" && "$VERSION_ID" == "9" ]]; then
       DEBIAN_CODENAME="stretch"
     elif [[ "$OS" == "debian" && "$VERSION_ID" == "10" ]]; then
       DEBIAN_CODENAME="buster"
+    elif [[ "$OS" == "ubuntu" && "$VERSION_ID" == "16.04" ]]; then
+      DEBIAN_CODENAME="xenial"
     else
       DEBIAN_CODENAME="stretch"  # 默认使用 stretch
     fi
-    
-    # 尝试配置国内 Docker 镜像源
-    echo "deb [arch=$(dpkg --print-architecture)] https://mirrors.aliyun.com/docker-ce/linux/debian ${DEBIAN_CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+    DOCKER_OS="debian"
+    if [[ "$OS" == "ubuntu" ]]; then
+      DOCKER_OS="ubuntu"
+    fi
+    configure_legacy_debian_docker_apt_source "$DOCKER_OS" "$DEBIAN_CODENAME"
+
     
     # 再次更新，这次包含 Docker 仓库
     echo "正在更新包含 Docker 仓库的软件包列表..."
@@ -6697,71 +5850,8 @@ EOF
       # 尝试从多个源下载 Docker 二进制包
       echo "正在下载 Docker 二进制包..."
       DOCKER_BINARY_DOWNLOADED=false
-      
-      if command -v curl &> /dev/null; then
-        # 源1: 阿里云镜像
-        echo "尝试从阿里云镜像下载 Docker 二进制包..."
-        if sudo curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从阿里云镜像下载成功"
-        else
-          echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-        fi
-        
-        # 源2: 腾讯云镜像
-        if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-          echo "尝试从腾讯云镜像下载 Docker 二进制包..."
-          if sudo curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-            DOCKER_BINARY_DOWNLOADED=true
-            echo "✅ 从腾讯云镜像下载成功"
-          else
-            echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-          fi
-        fi
-        
-        # 源3: 华为云镜像
-        if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-          echo "尝试从华为云镜像下载 Docker 二进制包..."
-          if sudo curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-            DOCKER_BINARY_DOWNLOADED=true
-            echo "✅ 从华为云镜像下载成功"
-          else
-            echo "❌ 华为云镜像下载失败"
-          fi
-        fi
-      elif command -v wget &> /dev/null; then
-        # 源1: 阿里云镜像
-        echo "尝试从阿里云镜像下载 Docker 二进制包..."
-        if sudo wget -O /tmp/docker.tgz https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz --timeout=60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从阿里云镜像下载成功"
-        else
-          echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-        fi
-        
-        # 源2: 腾讯云镜像
-        if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-          echo "尝试从腾讯云镜像下载 Docker 二进制包..."
-          if sudo wget -O /tmp/docker.tgz https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz --timeout=60; then
-            DOCKER_BINARY_DOWNLOADED=true
-            echo "✅ 从腾讯云镜像下载成功"
-          else
-            echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-          fi
-        fi
-        
-        # 源3: 华为云镜像
-        if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-          echo "尝试从华为云镜像下载 Docker 二进制包..."
-          if sudo wget -O /tmp/docker.tgz https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz --timeout=60; then
-            DOCKER_BINARY_DOWNLOADED=true
-            echo "✅ 从华为云镜像下载成功"
-          else
-            echo "❌ 华为云镜像下载失败"
-          fi
-        fi
-      else
-        echo "❌ 无法下载 Docker 二进制包，curl 和 wget 都不可用"
+      if download_docker_static_binary_from_mirrors; then
+        DOCKER_BINARY_DOWNLOADED=true
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" && -f /tmp/docker.tgz ]]; then
@@ -6997,21 +6087,23 @@ EOF
       echo "ℹ️  Deepin $VERSION_ID（${DEEPIN_ORIG_CODENAME:-unknown}）→ Docker 使用 debian/$DEBIAN_CODENAME"
     fi
 
-    # Linux Mint 的 lsb_release -cs / VERSION_CODENAME 是 zena、vanessa、ulyana、tara 等 Mint 代号，Docker 无此 suite
-    # 必须改写为 ubuntu + UBUNTU_CODENAME（22→noble、21→jammy、20→focal、19→bionic）
-    # 21 的 jammy 是自身基线，不是从 22 降级；22 不回退 jammy，19/20 不升到 noble
+    # Linux Mint 的 lsb_release -cs / VERSION_CODENAME 是 adrien、zena、vanessa、ulyana、tara 等 Mint 代号，Docker 无此 suite
+    # 必须改写为 ubuntu + UBUNTU_CODENAME（27→resolute、22→noble、21→jammy、20→focal、19→bionic）
+    # 21 的 jammy 是自身基线，不是从 22 降级；22 不回退 jammy，27 不回退 noble，19/20 不升到 noble
     if [[ "$OS" == "linuxmint" ]]; then
       DOCKER_OS="ubuntu"
       MINT_ORIG_CODENAME="$DEBIAN_CODENAME"
       MINT_UBUNTU_CODENAME=$(awk -F= '/^UBUNTU_CODENAME=/{print $2}' /etc/os-release | tr -d '"' 2>/dev/null || echo "")
       MINT_MAJOR="${VERSION_ID%%.*}"
       case "$MINT_MAJOR" in
+        27) MINT_EXPECTED_SUITE="resolute" ;;
         22) MINT_EXPECTED_SUITE="noble" ;;
         21) MINT_EXPECTED_SUITE="jammy" ;;
         20) MINT_EXPECTED_SUITE="focal" ;;
         19) MINT_EXPECTED_SUITE="bionic" ;;
         *)
           echo "❌ 暂不支持 Linux Mint ${VERSION_ID:-未知版本}"
+          print_unsupported_ticket_hint
           exit 1
           ;;
       esac
@@ -7022,6 +6114,24 @@ EOF
         echo "ℹ️  未读到 UBUNTU_CODENAME，Linux Mint $VERSION_ID 回落到 ubuntu/$DEBIAN_CODENAME"
       fi
       echo "ℹ️  Linux Mint $VERSION_ID（${MINT_ORIG_CODENAME:-unknown}）→ Docker 使用 ubuntu/$DEBIAN_CODENAME"
+    fi
+
+    # 银河麒麟桌面的 lsb_release -cs / VERSION_CODENAME 经常是 kylin，Docker 无此 suite
+    # 必须改写为 ubuntu + 已解析的 suite（V10 SP1→focal，原版→xenial，V11→noble）
+    # 禁止使用 kylin / juniper / openkylin
+    if [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]]; then
+      DOCKER_OS="ubuntu"
+      KYLIN_ORIG_CODENAME="$DEBIAN_CODENAME"
+      if [[ -z "$KYLIN_DOCKER_SUITE" ]]; then
+        resolve_kylin_desktop_docker_suite
+      fi
+      DEBIAN_CODENAME="$KYLIN_DOCKER_SUITE"
+      if [[ "$DEBIAN_CODENAME" == "kylin" || "$DEBIAN_CODENAME" == "juniper" || "$DEBIAN_CODENAME" == "openkylin" || -z "$DEBIAN_CODENAME" ]]; then
+        echo "❌ 银河麒麟桌面 Docker suite 映射失败，当前代号为 ${DEBIAN_CODENAME:-空}"
+        print_unsupported_ticket_hint
+        exit 1
+      fi
+      echo "ℹ️  银河麒麟桌面 ${KYLIN_VERSION_DISPLAY:-$VERSION_ID}（${KYLIN_ORIG_CODENAME:-unknown}）→ Docker 使用 ubuntu/$DEBIAN_CODENAME"
     fi
     
     # 检测 Ubuntu 版本并处理
@@ -7191,26 +6301,19 @@ EOF
       return 0
     }
 
-    DOCKER_APT_MIRROR_ENTRIES=(
-      "阿里云|https://mirrors.aliyun.com/docker-ce"
-      "腾讯云|https://mirrors.cloud.tencent.com/docker-ce"
-      "华为云|https://mirrors.huaweicloud.com/docker-ce"
-      "中科大|https://mirrors.ustc.edu.cn/docker-ce"
-      "清华大学|https://mirrors.tuna.tsinghua.edu.cn/docker-ce"
-      "网易|https://mirrors.163.com/docker-ce"
-      "官方|https://download.docker.com"
-    )
-
     configure_docker_apt_from_mirrors() {
       local entry name mirror_root
       DOCKER_REPO_ADDED=false
       DOCKER_MIRROR_NAME=""
-      for entry in "${DOCKER_APT_MIRROR_ENTRIES[@]}"; do
+      rank_docker_ce_apt_mirrors "$DOCKER_OS" "$DEBIAN_CODENAME"
+      for entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
         name="${entry%%|*}"
         mirror_root="${entry#*|}"
         if try_configure_docker_apt_mirror "$name" "$mirror_root"; then
           DOCKER_REPO_ADDED=true
           DOCKER_MIRROR_NAME="$name"
+          DOCKER_CE_SELECTED_MIRROR_NAME="$name"
+          DOCKER_CE_SELECTED_MIRROR_ROOT="$mirror_root"
           return 0
         fi
       done
@@ -7254,6 +6357,13 @@ EOF
         configure_docker_apt_from_mirrors || true
       fi
     fi
+
+    # 麒麟桌面 V11 首选 noble；源配置失败时回退 jammy，不改用 kylin / openkylin
+    if [[ "$DOCKER_REPO_ADDED" == "false" ]] && kylin_v11_should_fallback_to_jammy; then
+      echo "⚠️  银河麒麟桌面 V11 的 ubuntu/noble 源配置失败，回退到 ubuntu/jammy..."
+      DEBIAN_CODENAME="jammy"
+      configure_docker_apt_from_mirrors || true
+    fi
     
     if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
       echo "❌ 所有 Docker 源都配置失败，无法继续安装"
@@ -7266,7 +6376,10 @@ EOF
         echo "  4. Kali 须使用 Debian Docker 源（debian/${DEBIAN_CODENAME}），勿使用 kali-rolling"
       fi
       if [[ "$OS" == "linuxmint" ]]; then
-        echo "  4. Linux Mint 须使用 Ubuntu Docker 源（ubuntu/${DEBIAN_CODENAME}），勿使用 vanessa、vera、victoria、virginia、ulyana、tara、zena 或 linuxmint"
+        echo "  4. Linux Mint 须使用 Ubuntu Docker 源（ubuntu/${DEBIAN_CODENAME}），勿使用 vanessa、vera、victoria、virginia、ulyana、tara、zena、adrien 或 linuxmint"
+      fi
+      if [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ]]; then
+        echo "  4. 银河麒麟桌面须使用 Ubuntu Docker 源（ubuntu/${DEBIAN_CODENAME}），勿使用 kylin、juniper 或 openkylin"
       fi
       echo ""
       echo "建议解决方案："
@@ -7290,7 +6403,7 @@ EOF
       DOCKER_CE_INSTALLED=true
     else
       echo "❌ 当前源 (${DOCKER_MIRROR_NAME:-unknown}) 安装失败，尝试切换其他镜像源重试..."
-      for local_entry in "${DOCKER_APT_MIRROR_ENTRIES[@]}"; do
+      for local_entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
         name="${local_entry%%|*}"
         mirror_root="${local_entry#*|}"
         if [[ -n "$DOCKER_MIRROR_NAME" && "$name" == "$DOCKER_MIRROR_NAME" ]]; then
@@ -7315,7 +6428,34 @@ EOF
           DOCKER_CE_INSTALLED=true
         else
           echo "❌ noble 源安装失败，继续尝试切换镜像..."
-          for local_entry in "${DOCKER_APT_MIRROR_ENTRIES[@]}"; do
+          for local_entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
+            name="${local_entry%%|*}"
+            mirror_root="${local_entry#*|}"
+            if [[ -n "$DOCKER_MIRROR_NAME" && "$name" == "$DOCKER_MIRROR_NAME" ]]; then
+              continue
+            fi
+            if try_configure_docker_apt_mirror "$name" "$mirror_root"; then
+              DOCKER_MIRROR_NAME="$name"
+              if install_docker_ce_packages; then
+                DOCKER_CE_INSTALLED=true
+                break
+              fi
+            fi
+          done
+        fi
+      fi
+    fi
+
+    # 麒麟桌面 V11 的 noble 包装不上时，回退 jammy 再装一轮
+    if [[ "$DOCKER_CE_INSTALLED" == "false" ]] && kylin_v11_should_fallback_to_jammy; then
+      echo "⚠️  银河麒麟桌面 V11 使用 ubuntu/noble 安装失败，回退到 ubuntu/jammy 重试..."
+      DEBIAN_CODENAME="jammy"
+      if configure_docker_apt_from_mirrors; then
+        if install_docker_ce_packages; then
+          DOCKER_CE_INSTALLED=true
+        else
+          echo "❌ jammy 源安装失败，继续尝试切换镜像..."
+          for local_entry in "${DOCKER_CE_RANKED_MIRROR_ENTRIES[@]}"; do
             name="${local_entry%%|*}"
             mirror_root="${local_entry#*|}"
             if [[ -n "$DOCKER_MIRROR_NAME" && "$name" == "$DOCKER_MIRROR_NAME" ]]; then
@@ -7349,6 +6489,12 @@ EOF
       echo "✅ 通过包管理器安装 docker-compose-plugin 成功"
     else
       echo "⚠️  docker-compose-plugin 不可用，尝试下载经校验的 Compose 二进制..."
+      if [[ "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" && "$(kylin_desktop_major)" == "11" ]] && ! kylin_v11_usr_local_writable; then
+        echo "❌ 银河麒麟桌面 V11 的 /usr/local 当前不可写，无法安装 Compose 二进制"
+        echo "   请先进入维护模式后重试，或确认 docker-compose-plugin 已通过 apt 安装"
+        print_kylin_v11_maintenance_hint
+        exit 1
+      fi
       download_compose_binary_validated() {
         local url=$1
         local dest="/usr/local/bin/docker-compose"
@@ -7416,13 +6562,9 @@ COMPOSE_WRAPPER
 elif [[ "$OS" == "centos" || "$OS" == "rhel" || "$OS" == "rocky" || "$OS" == "ol" ]]; then
   sudo yum install -y yum-utils
   
-  # 尝试多个国内镜像源
   echo "正在配置 Docker 源..."
-  DOCKER_REPO_ADDED=false
-  
-  # 创建Docker仓库配置文件，直接使用国内镜像地址
   echo "正在创建 Docker 仓库配置..."
-  
+
   # 根据系统版本选择正确的仓库路径
   # 使用数值比较以支持版本10及以上
   VERSION_MAJOR="${VERSION_ID%%.*}"
@@ -7441,149 +6583,12 @@ elif [[ "$OS" == "centos" || "$OS" == "rhel" || "$OS" == "rocky" || "$OS" == "ol
     echo "检测到 CentOS/RHEL/Rocky Linux 7，使用 CentOS 7 仓库"
   fi
   
-  # 源1: 阿里云镜像
-  echo "尝试配置阿里云 Docker 源..."
-  sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg
-EOF
-  
-  if sudo yum makecache; then
-    DOCKER_REPO_ADDED=true
-    echo "✅ 阿里云 Docker 源配置成功"
-  else
-    echo "❌ 阿里云 Docker 源配置失败，尝试下一个源..."
-  fi
-  
-  # 源2: 腾讯云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置腾讯云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.cloud.tencent.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 腾讯云 Docker 源配置成功"
-    else
-      echo "❌ 腾讯云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源3: 华为云镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置华为云 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.huaweicloud.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.huaweicloud.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 华为云 Docker 源配置成功"
-    else
-      echo "❌ 华为云 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源4: 中科大镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置中科大 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.ustc.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 中科大 Docker 源配置成功"
-    else
-      echo "❌ 中科大 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源5: 清华大学镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置清华大学 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.tuna.tsinghua.edu.cn/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 清华大学 Docker 源配置成功"
-    else
-      echo "❌ 清华大学 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 源6: 网易镜像
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "尝试配置网易 Docker 源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://mirrors.163.com/docker-ce/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://mirrors.163.com/docker-ce/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 网易 Docker 源配置成功"
-    else
-      echo "❌ 网易 Docker 源配置失败，尝试下一个源..."
-    fi
-  fi
-  
-  # 如果所有国内源都失败，尝试官方源
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
-    echo "所有国内源都失败，尝试官方源..."
-    sudo tee /etc/yum.repos.d/docker-ce.repo > /dev/null <<EOF
-[docker-ce-stable]
-name=Docker CE Stable - \$basearch
-baseurl=https://download.docker.com/linux/centos/${CENTOS_VERSION}/\$basearch/stable
-enabled=1
-gpgcheck=1
-gpgkey=https://download.docker.com/linux/centos/gpg
-EOF
-    
-    if sudo yum makecache; then
-      DOCKER_REPO_ADDED=true
-      echo "✅ 官方 Docker 源配置成功"
-    else
-      echo "❌ 官方 Docker 源也配置失败"
-    fi
-  fi
-  
-  if [[ "$DOCKER_REPO_ADDED" == "false" ]]; then
+  if ! configure_docker_yum_repo_by_speed "yum" "centos" "$CENTOS_VERSION"; then
     echo "❌ 所有 Docker 源都配置失败，无法继续安装"
     echo "请检查网络连接或手动配置 Docker 源"
     exit 1
   fi
+
 
   echo ">>> [3/8] 安装 Docker CE 最新版..."
   
@@ -7689,47 +6694,8 @@ EOF
       
       # 尝试多个下载源
       DOCKER_BINARY_DOWNLOADED=false
-      
-      # 源1: 阿里云镜像
-      echo "尝试从阿里云镜像下载 Docker 二进制包..."
-      if curl -fsSL https://mirrors.aliyun.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
+      if download_docker_static_binary_from_mirrors; then
         DOCKER_BINARY_DOWNLOADED=true
-        echo "✅ 从阿里云镜像下载成功"
-      else
-        echo "❌ 阿里云镜像下载失败，尝试下一个源..."
-      fi
-      
-      # 源2: 腾讯云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从腾讯云镜像下载..."
-        if curl -fsSL https://mirrors.cloud.tencent.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从腾讯云镜像下载成功"
-        else
-          echo "❌ 腾讯云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源3: 华为云镜像
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从华为云镜像下载..."
-        if curl -fsSL https://mirrors.huaweicloud.com/docker-ce/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从华为云镜像下载成功"
-        else
-          echo "❌ 华为云镜像下载失败，尝试下一个源..."
-        fi
-      fi
-      
-      # 源4: 官方源
-      if [[ "$DOCKER_BINARY_DOWNLOADED" == "false" ]]; then
-        echo "尝试从官方源下载..."
-        if curl -fsSL https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-20.10.24.tgz -o /tmp/docker.tgz --connect-timeout 10 --max-time 60; then
-          DOCKER_BINARY_DOWNLOADED=true
-          echo "✅ 从官方源下载成功"
-        else
-          echo "❌ 官方源下载失败"
-        fi
       fi
       
       if [[ "$DOCKER_BINARY_DOWNLOADED" == "true" ]]; then
@@ -7816,14 +6782,14 @@ EOF
     echo "❌ 所有下载源都失败了，尝试使用包管理器安装..."
     
     # 使用包管理器作为备选方案
-    if [[ "$OS" == "ubuntu" || "$OS" == "debian" || "$OS" == "kali" || "$OS" == "deepin" ]]; then
+    if [[ "$OS" == "ubuntu" || "$OS" == "debian" || "$OS" == "kali" || "$OS" == "deepin" || ( "$OS" == "kylin" && "$KYLIN_EDITION" == "desktop" ) ]]; then
       if sudo apt-get install -y docker-compose-plugin; then
         echo "✅ 通过包管理器安装 docker-compose-plugin 成功"
         DOCKER_COMPOSE_DOWNLOADED=true
       else
         echo "❌ 包管理器安装也失败了"
       fi
-    elif [[ "$OS" == "centos" || "$OS" == "rhel" || "$OS" == "rocky" || "$OS" == "ol" || "$OS" == "kylin" || "$OS" == "uos" || "$OS" == "uniontechos" || "$OS" == "tencentos" || "$OS_LOWER" == "hce" || "$OS_LOWER" == "openeuler" ]]; then
+    elif [[ "$OS" == "centos" || "$OS" == "rhel" || "$OS" == "rocky" || "$OS" == "ol" || ( "$OS" == "kylin" && "$KYLIN_EDITION" != "desktop" ) || "$OS" == "uos" || "$OS" == "uniontechos" || "$OS" == "tencentos" || "$OS_LOWER" == "hce" || "$OS_LOWER" == "openeuler" ]]; then
       if sudo yum install -y docker-compose-plugin; then
         echo "✅ 通过包管理器安装 docker-compose-plugin 成功"
         DOCKER_COMPOSE_DOWNLOADED=true
@@ -7847,8 +6813,7 @@ EOF
   fi
 else
   echo "❌ 暂不支持该系统: $OS"
-  echo "💡 若需适配本系统，请到轩辕镜像官网提交工单寻求支持："
-  echo "   https://xuanyuan.cloud/tickets"
+  print_unsupported_ticket_hint
   exit 1
 fi
 
@@ -7885,12 +6850,7 @@ if [[ "$choice" == "2" ]]; then
 EOF
 )
 else
-  mirror_list=$(cat <<EOF
-[
-  "https://docker.xuanyuan.me"
-]
-EOF
-)
+  mirror_list=$(xuanyuan_free_mirror_list)
 fi
 
 sudo mkdir -p /etc/docker
@@ -7941,7 +6901,7 @@ if [[ "$DOCKER_VERIFIED" == "true" ]]; then
     if [[ "$choice" == "2" ]]; then
             echo "  - https://$custom_domain"
     else
-        echo "  - https://docker.xuanyuan.me"
+        print_xuanyuan_free_mirrors
     fi
     
     echo ""
